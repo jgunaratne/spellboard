@@ -196,6 +196,7 @@ public struct ContentView: View {
           if game.isTimerEnabled {
             pauseTimerButton
           }
+          toggle3DBoardButton
           flipBoardButton
           rotateBoard90Button
           historyButton
@@ -545,6 +546,7 @@ public struct ContentView: View {
         if game.isTimerEnabled {
           pauseTimerButton
         }
+        toggle3DBoardButton
         flipBoardButton
         rotateBoard90Button
         historyButton
@@ -723,6 +725,23 @@ public struct ContentView: View {
     .buttonStyle(.plain)
     .accessibilityLabel(game.isTimerPaused ? "Resume Timer" : "Pause Timer")
     .accessibilityIdentifier("pause_timer_button")
+  }
+
+  private var toggle3DBoardButton: some View {
+    Button {
+      withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+        dragController.is3DMode.toggle()
+      }
+    } label: {
+      Image(systemName: dragController.is3DMode ? "cube.fill" : "square.grid.2x2")
+        .font(.system(size: 13, weight: .semibold))
+        .foregroundStyle(dragController.is3DMode ? Color(red: 0.42, green: 0.94, blue: 0.72) : .white.opacity(0.90))
+        .frame(width: 32, height: 32)
+        .liquidGlassCircle(tint: dragController.is3DMode ? Color(red: 0.16, green: 0.68, blue: 0.46).opacity(0.28) : nil)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(dragController.is3DMode ? "Switch to Flat 2D Board" : "Switch to 3D Board")
+    .accessibilityIdentifier("toggle_3d_board_button")
   }
 
   private var flipBoardButton: some View {

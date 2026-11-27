@@ -126,50 +126,23 @@ public extension View {
   }
 }
 
-/// Luminous ambient aurora backdrop that gives Liquid Glass surfaces rich color refraction.
+/// Luminous GPU-accelerated Metal aurora backdrop that gives Liquid Glass surfaces rich color refraction.
 public struct LiquidGlassBackdrop: View {
   public init() {}
 
   public var body: some View {
-    ZStack {
-      LinearGradient(
-        colors: [
-          Color(red: 0.06, green: 0.11, blue: 0.16),
-          Color(red: 0.05, green: 0.14, blue: 0.14),
-          Color(red: 0.08, green: 0.10, blue: 0.16),
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
-
-      // Ambient specular orbs for Liquid Glass depth
-      RadialGradient(
-        colors: [Color(red: 0.14, green: 0.52, blue: 0.58).opacity(0.38), .clear],
-        center: .topLeading,
-        startRadius: 20,
-        endRadius: 520
-      )
-
-      RadialGradient(
-        colors: [Color(red: 0.22, green: 0.45, blue: 0.78).opacity(0.30), .clear],
-        center: .topTrailing,
-        startRadius: 20,
-        endRadius: 480
-      )
-
-      RadialGradient(
-        colors: [Color(red: 0.15, green: 0.56, blue: 0.42).opacity(0.34), .clear],
-        center: .bottomLeading,
-        startRadius: 20,
-        endRadius: 520
-      )
-
-      RadialGradient(
-        colors: [Color(red: 0.76, green: 0.54, blue: 0.24).opacity(0.20), .clear],
-        center: .bottomTrailing,
-        startRadius: 20,
-        endRadius: 460
-      )
+    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+      let t = Float(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600))
+      GeometryReader { geo in
+        Rectangle()
+          .fill(Color(red: 0.05, green: 0.12, blue: 0.15))
+          .colorEffect(
+            ShaderLibrary.liquidAuroraBackdrop(
+              .float2(geo.size),
+              .float(t)
+            )
+          )
+      }
     }
     .ignoresSafeArea()
   }

@@ -20,6 +20,7 @@
 		AA000111 /* LiquidGlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000212 /* LiquidGlassStyle.swift */; };
 		AA000110 /* words.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA000210 /* words.txt */; };
 		AA000113 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000214 /* Assets.xcassets */; };
+		AA000114 /* BoardShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = AA000215 /* BoardShaders.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +39,7 @@
 		AA000210 /* words.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = words.txt; sourceTree = "<group>"; };
 		AA000211 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000214 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000215 /* BoardShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BoardShaders.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +71,7 @@
 				AA000404 /* Engine */,
 				AA000405 /* Views */,
 				AA000406 /* Resources */,
+				AA000407 /* Shaders */,
 			);
 			path = SpellBoard;
 			sourceTree = "<group>";
@@ -118,6 +121,14 @@
 				AA000210 /* words.txt */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		AA000407 /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				AA000215 /* BoardShaders.metal */,
+			);
+			path = Shaders;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -196,6 +207,7 @@
 				AA000108 /* SheetsAndOverlays.swift in Sources */,
 				AA000109 /* ContentView.swift in Sources */,
 				AA000111 /* LiquidGlassStyle.swift in Sources */,
+				AA000114 /* BoardShaders.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

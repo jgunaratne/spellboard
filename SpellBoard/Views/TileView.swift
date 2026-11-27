@@ -28,26 +28,42 @@ public struct TileView: View {
     max(4, size * 0.14)
   }
 
+  private var woodSeed: Float {
+    let bytes = withUnsafeBytes(of: tile.id.uuid) { Array($0) }
+    let sum = bytes.prefix(4).reduce(0) { ($0 << 4) ^ Int($1) }
+    return Float(abs(sum) % 1000) / 1000.0
+  }
+
   public var body: some View {
     ZStack {
-      // Base bevel / wood thickness
+      // Base 3D wood slab thickness
       RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         .fill(
-          isFaceDown
-            ? Color(red: 0.42, green: 0.30, blue: 0.18)
-            : Color(red: 0.74, green: 0.61, blue: 0.36)
+          LinearGradient(
+            colors: isFaceDown
+              ? [Color(red: 0.44, green: 0.31, blue: 0.19), Color(red: 0.28, green: 0.19, blue: 0.11)]
+              : [Color(red: 0.78, green: 0.65, blue: 0.40), Color(red: 0.56, green: 0.44, blue: 0.24)],
+            startPoint: .top,
+            endPoint: .bottom
+          )
         )
-        .offset(y: max(1.5, size * 0.055))
+        .offset(y: max(2.2, size * 0.075))
 
-      // Tile face
+      // Tile face with GPU maple wood-grain shader
       RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         .fill(
           LinearGradient(
             colors: isFaceDown
               ? [Color(red: 0.56, green: 0.41, blue: 0.25), Color(red: 0.45, green: 0.32, blue: 0.19)]
-              : [Color(red: 0.99, green: 0.96, blue: 0.87), Color(red: 0.93, green: 0.86, blue: 0.67)],
+              : [Color(red: 0.99, green: 0.96, blue: 0.87), Color(red: 0.92, green: 0.84, blue: 0.65)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
+          )
+        )
+        .colorEffect(
+          ShaderLibrary.woodenTileShader(
+            .float2(CGSize(width: size, height: size)),
+            .float(woodSeed)
           )
         )
         .overlay(

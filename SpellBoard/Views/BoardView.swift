@@ -25,59 +25,134 @@ public struct BoardView: View {
   }
 
   public var body: some View {
-    ZStack {
-      VStack(spacing: 0) {
-        // Top column labels (A-O)
-        HStack(spacing: cellSpacing) {
-          Color.clear.frame(width: bezelSize, height: bezelSize)
-          ForEach(0..<WordGameEngine.boardSize, id: \.self) { col in
-            Text(columns[col])
-              .font(.system(size: 9, weight: .bold))
-              .foregroundStyle(.white.opacity(0.65))
-              .frame(width: cellSize, height: bezelSize)
-          }
-          Color.clear.frame(width: bezelSize, height: bezelSize)
+    let is3D = dragController.is3DMode
+    let slabDepth: CGFloat = is3D ? 13 : 0
+
+    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+      let shaderTime = Float(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600))
+
+      ZStack {
+        // Floating tabletop cast shadow beneath the 3D board
+        if is3D {
+          RoundedRectangle(cornerRadius: 26, style: .continuous)
+            .fill(Color.black.opacity(0.52))
+            .frame(width: boardDimension * 0.96, height: boardDimension * 0.96)
+            .blur(radius: 22)
+            .offset(y: 26)
         }
 
-        HStack(spacing: 0) {
-          // Left row labels (1-15)
-          VStack(spacing: cellSpacing) {
-            ForEach(0..<WordGameEngine.boardSize, id: \.self) { row in
-              Text("\(row + 1)")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(.white.opacity(0.65))
-                .frame(width: bezelSize, height: cellSize)
-            }
-          }
+        // 3D Extruded board slab (walnut + frosted glass edge thickness)
+        if is3D {
+          RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .fill(
+              LinearGradient(
+                colors: [
+                  Color(red: 0.24, green: 0.17, blue: 0.12),
+                  Color(red: 0.11, green: 0.08, blue: 0.06),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+              )
+            )
+            .overlay(
+              RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(
+                  LinearGradient(
+                    colors: [Color.white.opacity(0.28), Color.white.opacity(0.06)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                  ),
+                  lineWidth: 1.2
+                )
+            )
+            .frame(width: boardDimension, height: boardDimension)
+            .offset(y: slabDepth)
+        }
 
-          // 15x15 Grid
-          VStack(spacing: cellSpacing) {
-            ForEach(0..<WordGameEngine.boardSize, id: \.self) { row in
-              HStack(spacing: cellSpacing) {
-                ForEach(0..<WordGameEngine.boardSize, id: \.self) { col in
-                  BoardCellView(
-                    game: game,
-                    dragController: dragController,
-                    position: BoardPosition(row: row, col: col),
-                    bonus: game.bonusGrid[row][col],
-                    placedTile: game.board[row][col],
-                    size: cellSize
-                  )
+        // Main Board Surface
+        ZStack {
+          VStack(spacing: 0) {
+            // Top column labels (A-O)
+            HStack(spacing: cellSpacing) {
+              Color.clear.frame(width: bezelSize, height: bezelSize)
+              ForEach(0..<WordGameEngine.boardSize, id: \.self) { col in
+                Text(columns[col])
+                  .font(.system(size: 9, weight: .bold))
+                  .foregroundStyle(.white.opacity(0.68))
+                  .frame(width: cellSize, height: bezelSize)
+              }
+              Color.clear.frame(width: bezelSize, height: bezelSize)
+            }
+
+            HStack(spacing: 0) {
+              // Left row labels (1-15)
+              VStack(spacing: cellSpacing) {
+                ForEach(0..<WordGameEngine.boardSize, id: \.self) { row in
+                  Text("\(row + 1)")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.68))
+                    .frame(width: bezelSize, height: cellSize)
                 }
               }
+
+              // 15x15 Grid
+              VStack(spacing: cellSpacing) {
+                ForEach(0..<WordGameEngine.boardSize, id: \.self) { row in
+                  HStack(spacing: cellSpacing) {
+                    ForEach(0..<WordGameEngine.boardSize, id: \.self) { col in
+                      BoardCellView(
+                        game: game,
+                        dragController: dragController,
+                        position: BoardPosition(row: row, col: col),
+                        bonus: game.bonusGrid[row][col],
+                        placedTile: game.board[row][col],
+                        size: cellSize,
+                        shaderTime: shaderTime
+                      )
+                    }
+                  }
+                }
+              }
+              .padding(cellSpacing)
+              .background(Color.black.opacity(0.36))
+              .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+              Color.clear.frame(width: bezelSize, height: innerDimension)
             }
+
+            Color.clear.frame(height: bezelSize)
           }
-          .padding(cellSpacing)
-          .background(Color.black.opacity(0.32))
-          .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-
-          Color.clear.frame(width: bezelSize, height: innerDimension)
+          .rotationEffect(.degrees(dragController.boardRotationDegrees))
+          .animation(.spring(response: 0.45, dampingFraction: 0.80), value: dragController.boardQuarterTurns)
         }
-
-        Color.clear.frame(height: bezelSize)
+        .frame(width: boardDimension, height: boardDimension)
+        .liquidGlassCard(cornerRadius: 22, tint: Color.white.opacity(0.06), interactive: false)
+        .colorEffect(
+          ShaderLibrary.boardSpecularSurface(
+            .float2(CGSize(width: boardDimension, height: boardDimension)),
+            .float(shaderTime),
+            .float(is3D ? 1.0 : 0.25)
+          )
+        )
+        .overlay(
+          RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .strokeBorder(
+              LinearGradient(
+                colors: [Color.white.opacity(0.42), Color.white.opacity(0.08)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+              ),
+              lineWidth: 1.2
+            )
+        )
       }
-      .rotationEffect(.degrees(dragController.boardRotationDegrees))
-      .animation(.spring(response: 0.45, dampingFraction: 0.80), value: dragController.boardQuarterTurns)
+      .rotation3DEffect(
+        .degrees(is3D ? 14 : 0),
+        axis: (x: 1, y: 0, z: 0),
+        anchor: .center,
+        perspective: 0.42
+      )
+      .animation(.spring(response: 0.45, dampingFraction: 0.82), value: is3D)
     }
     .frame(width: boardDimension, height: boardDimension)
     .background(
@@ -92,7 +167,6 @@ public struct BoardView: View {
           }
       }
     )
-    .liquidGlassCard(cornerRadius: 22, tint: Color.white.opacity(0.06), interactive: false)
   }
 }
 
@@ -103,6 +177,7 @@ private struct BoardCellView: View {
   let bonus: BonusType
   let placedTile: PlacedTile?
   let size: CGFloat
+  let shaderTime: Float
 
   private var isHoveredDropTarget: Bool {
     guard placedTile == nil, let drag = dragController.activeDrag else { return false }
@@ -117,14 +192,27 @@ private struct BoardCellView: View {
 
   var body: some View {
     let isDraggingThisCell = placedTile.map { dragController.isDragging(tileID: $0.tile.id) } ?? false
+    let phaseOffset = Float(position.row + position.col) * 0.45
 
     ZStack {
-      RoundedRectangle(cornerRadius: max(2.5, size * 0.12), style: .continuous)
+      let baseSquare = RoundedRectangle(cornerRadius: max(2.5, size * 0.12), style: .continuous)
         .fill(bonus.backgroundColor)
-        .overlay(
-          RoundedRectangle(cornerRadius: max(2.5, size * 0.12), style: .continuous)
-            .fill(Color(red: 0.22, green: 0.90, blue: 0.62).opacity(isHoveredDropTarget ? 0.35 : 0))
-        )
+
+      if bonus != .none && placedTile == nil {
+        baseSquare
+          .colorEffect(
+            ShaderLibrary.bonusTileShimmer(
+              .float2(CGSize(width: size, height: size)),
+              .float(shaderTime),
+              .float(phaseOffset)
+            )
+          )
+      } else {
+        baseSquare
+      }
+
+      RoundedRectangle(cornerRadius: max(2.5, size * 0.12), style: .continuous)
+        .fill(Color(red: 0.22, green: 0.90, blue: 0.62).opacity(isHoveredDropTarget ? 0.38 : 0))
         .overlay(
           RoundedRectangle(cornerRadius: max(2.5, size * 0.12), style: .continuous)
             .strokeBorder(
@@ -132,7 +220,7 @@ private struct BoardCellView: View {
                 ? Color(red: 0.32, green: 0.96, blue: 0.68)
                 : (game.selectedRackTileID != nil && placedTile == nil
                     ? Color.white.opacity(0.45)
-                    : Color.black.opacity(0.08)),
+                    : Color.black.opacity(0.10)),
               lineWidth: isHoveredDropTarget ? 2.5 : 0.6
             )
         )
@@ -158,6 +246,12 @@ private struct BoardCellView: View {
           isSelected: false,
           isPending: !placed.isCommitted,
           isLastTurn: isLast
+        )
+        .offset(y: dragController.is3DMode ? (!placed.isCommitted ? -3.0 : -1.5) : 0)
+        .shadow(
+          color: .black.opacity(dragController.is3DMode ? 0.45 : 0.20),
+          radius: dragController.is3DMode ? (!placed.isCommitted ? 6 : 3) : 1,
+          y: dragController.is3DMode ? (!placed.isCommitted ? 5 : 3) : 1
         )
       }
     }

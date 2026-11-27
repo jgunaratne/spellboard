@@ -21,6 +21,8 @@ public final class TileDragController {
   public var boardGridFrame: CGRect = .zero
   /// Number of clockwise 90-degree turns applied to the board (can be any integer).
   public var boardQuarterTurns: Int = 0
+  /// Enables 3D perspective tabletop tilt and extruded slab depth on the board.
+  public var is3DMode: Bool = true
   /// Per-player rack frames in `"boardCanvas"` coordinates, for rack reordering.
   public var rackFrames: [Int: CGRect] = [:]
 
