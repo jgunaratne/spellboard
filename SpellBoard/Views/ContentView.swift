@@ -354,11 +354,20 @@ public struct ContentView: View {
       }()
 
       if isCompact {
-        // Landscape: single-row floating Liquid Glass elements (no nested glass-on-glass)
+        // Landscape: mathematically center RackView at 50% width regardless of left/right control widths
         LiquidGlassContainer(spacing: 12) {
-          HStack(spacing: 12) {
-            playerBadge(player: player, isCurrent: isCurrent)
-            Spacer(minLength: 8)
+          ZStack {
+            HStack(spacing: 12) {
+              playerBadge(player: player, isCurrent: isCurrent)
+              Spacer(minLength: 8)
+              stationActionBar(
+                playerIndex: playerIndex,
+                player: player,
+                isCurrent: isCurrent,
+                validScore: validScore
+              )
+            }
+
             RackView(
               game: game,
               dragController: dragController,
@@ -366,18 +375,12 @@ public struct ContentView: View {
               tileSize: tileSize,
               isInverted: playerIndex == 1
             )
-            Spacer(minLength: 8)
-            stationActionBar(
-              playerIndex: playerIndex,
-              player: player,
-              isCurrent: isCurrent,
-              validScore: validScore
-            )
           }
+          .frame(maxWidth: .infinity)
         }
         .opacity(isCurrent ? 1.0 : 0.78)
       } else {
-        // Portrait: two clean floating tiers (no outer glass box wrapping inner glass pills)
+        // Portrait: two clean floating tiers with RackView explicitly centered
         LiquidGlassContainer(spacing: 10) {
           VStack(spacing: 10) {
             HStack(spacing: 10) {
@@ -406,6 +409,7 @@ public struct ContentView: View {
               tileSize: tileSize,
               isInverted: playerIndex == 1
             )
+            .frame(maxWidth: .infinity, alignment: .center)
           }
         }
         .opacity(isCurrent ? 1.0 : 0.78)
