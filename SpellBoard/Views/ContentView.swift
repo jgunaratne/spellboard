@@ -53,12 +53,12 @@ public struct ContentView: View {
             tile: drag.tile,
             size: drag.tileSize,
             isSelected: true,
-            isPending: true
+            isPending: true,
+            showShadow: false
           )
           .rotationEffect(.degrees(tileAngle))
           .animation(.spring(response: 0.24, dampingFraction: 0.78), value: tileAngle)
           .scaleEffect(1.18)
-          .shadow(color: .black.opacity(0.45), radius: 16, y: 10)
           .position(drag.location)
           .allowsHitTesting(false)
           .zIndex(999)

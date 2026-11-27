@@ -7,6 +7,7 @@ public struct TileView: View {
   public var isPending: Bool = false
   public var isLastTurn: Bool = false
   public var isFaceDown: Bool = false
+  public var showShadow: Bool = true
 
   public init(
     tile: Tile,
@@ -14,7 +15,8 @@ public struct TileView: View {
     isSelected: Bool = false,
     isPending: Bool = false,
     isLastTurn: Bool = false,
-    isFaceDown: Bool = false
+    isFaceDown: Bool = false,
+    showShadow: Bool = true
   ) {
     self.tile = tile
     self.size = size
@@ -22,6 +24,7 @@ public struct TileView: View {
     self.isPending = isPending
     self.isLastTurn = isLastTurn
     self.isFaceDown = isFaceDown
+    self.showShadow = showShadow
   }
 
   private var cornerRadius: CGFloat {
@@ -115,9 +118,11 @@ public struct TileView: View {
     }
     .frame(width: size, height: size)
     .shadow(
-      color: isSelected ? Color(red: 0.98, green: 0.80, blue: 0.25).opacity(0.65) : .black.opacity(0.28),
-      radius: isSelected ? 8 : 2,
-      y: isSelected ? 4 : 1.5
+      color: showShadow
+        ? (isSelected ? Color(red: 0.98, green: 0.80, blue: 0.25).opacity(0.65) : .black.opacity(0.28))
+        : .clear,
+      radius: showShadow ? (isSelected ? 8 : 2) : 0,
+      y: showShadow ? (isSelected ? 4 : 1.5) : 0
     )
     .offset(y: isSelected ? -8 : 0)
     .animation(.spring(response: 0.24, dampingFraction: 0.72), value: isSelected)

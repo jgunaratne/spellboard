@@ -315,14 +315,10 @@ private struct BoardCellView: View {
           size: size - 2,
           isSelected: false,
           isPending: !placed.isCommitted,
-          isLastTurn: isLast
+          isLastTurn: isLast,
+          showShadow: false
         )
         .offset(y: dragController.is3DMode ? (!placed.isCommitted ? -3.0 : -1.5) : 0)
-        .shadow(
-          color: .black.opacity(dragController.is3DMode ? 0.45 : 0.20),
-          radius: dragController.is3DMode ? (!placed.isCommitted ? 6 : 3) : 1,
-          y: dragController.is3DMode ? (!placed.isCommitted ? 5 : 3) : 1
-        )
       }
     }
     .frame(width: size, height: size)
