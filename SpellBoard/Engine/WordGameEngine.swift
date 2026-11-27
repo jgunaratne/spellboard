@@ -24,7 +24,7 @@ public final class WordGameEngine {
   public var aiDifficulty: AIDifficulty = .medium
   public var isComputerThinking: Bool = false
   /// Minutes per player (0 = untimed).
-  public var timeLimitMinutes: Int = 15
+  public var timeLimitMinutes: Int = 0
   public var isTimerPaused: Bool = false
 
   public var selectedRackTileID: UUID? = nil
@@ -98,7 +98,7 @@ public final class WordGameEngine {
     strictDictionary: Bool,
     usePassCurtain: Bool,
     tabletopFaceToFace: Bool = true,
-    timeLimitMinutes: Int = 15,
+    timeLimitMinutes: Int = 0,
     vsComputer: Bool = false,
     aiDifficulty: AIDifficulty = .medium
   ) {

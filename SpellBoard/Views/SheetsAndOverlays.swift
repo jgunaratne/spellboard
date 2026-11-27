@@ -225,13 +225,13 @@ public struct NewGameSheet: View {
   @State private var strictDictionary: Bool = true
   @State private var usePassCurtain: Bool = false
   @State private var tabletopFaceToFace: Bool = true
-  @State private var timeLimitMinutes: Int = 15
+  @State private var timeLimitMinutes: Int = 0
 
   public init(
     currentStrict: Bool,
     currentCurtain: Bool,
     currentTabletop: Bool = true,
-    currentTimeLimitMinutes: Int = 15,
+    currentTimeLimitMinutes: Int = 0,
     currentVsComputer: Bool = false,
     currentDifficulty: AIDifficulty = .medium,
     onStart: @escaping ([String], Bool, Bool, Bool, Int, Bool, AIDifficulty) -> Void
