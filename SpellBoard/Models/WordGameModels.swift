@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-public enum BonusType: Equatable {
+public enum BonusType: Equatable, Sendable {
   case none
   case doubleLetter
   case tripleLetter
@@ -163,6 +163,14 @@ public enum PlayerAccent: Int, CaseIterable, Identifiable {
   }
 }
 
+public enum AIDifficulty: String, CaseIterable, Identifiable, Equatable, Sendable {
+  case easy = "Easy"
+  case medium = "Medium"
+  case hard = "Hard"
+
+  public var id: String { rawValue }
+}
+
 public struct Player: Identifiable, Equatable {
   public let id: UUID
   public var name: String
@@ -170,6 +178,7 @@ public struct Player: Identifiable, Equatable {
   public var score: Int
   public var rack: [Tile]
   public var remainingSeconds: Int
+  public var isComputer: Bool
 
   public init(
     id: UUID = UUID(),
@@ -177,7 +186,8 @@ public struct Player: Identifiable, Equatable {
     accent: PlayerAccent,
     score: Int = 0,
     rack: [Tile] = [],
-    remainingSeconds: Int = 900
+    remainingSeconds: Int = 900,
+    isComputer: Bool = false
   ) {
     self.id = id
     self.name = name
@@ -185,6 +195,7 @@ public struct Player: Identifiable, Equatable {
     self.score = score
     self.rack = rack
     self.remainingSeconds = remainingSeconds
+    self.isComputer = isComputer
   }
 
   public var rackPointsRemaining: Int {

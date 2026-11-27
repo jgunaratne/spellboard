@@ -20,7 +20,9 @@ public struct ContentView: View {
       ZStack {
         LiquidGlassBackdrop()
 
-        if game.isTabletopTwoPlayerActive {
+        if game.isVsComputer {
+          soloComputerLayout(size: proxy.size, isLandscape: isLandscape)
+        } else if game.isTabletopTwoPlayerActive {
           if isLandscape {
             tabletopLandscapeLayout(size: proxy.size)
           } else {
@@ -70,19 +72,43 @@ public struct ContentView: View {
     .onReceive(clockTimer) { _ in
       game.tickTimer()
     }
+    .task(id: "\(game.turnNumber)-\(game.currentPlayerIndex)-\(game.isVsComputer)-\(game.isGameOver)") {
+      guard game.isComputerTurn else { return }
+      game.isComputerThinking = true
+      let snapshot = game.makeBoardSnapshot()
+      let difficulty = game.aiDifficulty
+
+      // Run AI search off main thread with a brief natural pacing pause
+      async let delay: Void = {
+        try? await Task.sleep(nanoseconds: 650_000_000)
+      }()
+      async let move: ComputerDecision = Task.detached(priority: .userInitiated) {
+        ComputerOpponent.chooseMove(snapshot: snapshot, difficulty: difficulty)
+      }.value
+
+      let (_, decision) = await (delay, move)
+      guard !Task.isCancelled, game.isComputerTurn else { return }
+      withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) {
+        game.applyComputerDecision(decision)
+      }
+    }
     .sheet(isPresented: $showingNewGame) {
       NewGameSheet(
         currentStrict: game.strictDictionary,
         currentCurtain: game.usePassCurtain,
         currentTabletop: game.tabletopFaceToFace,
-        currentTimeLimitMinutes: game.timeLimitMinutes
-      ) { names, strict, curtain, tabletop, timeLimit in
+        currentTimeLimitMinutes: game.timeLimitMinutes,
+        currentVsComputer: game.isVsComputer,
+        currentDifficulty: game.aiDifficulty
+      ) { names, strict, curtain, tabletop, timeLimit, vsComputer, difficulty in
         game.startNewGame(
           playerNames: names,
           strictDictionary: strict,
           usePassCurtain: curtain,
           tabletopFaceToFace: tabletop,
-          timeLimitMinutes: timeLimit
+          timeLimitMinutes: timeLimit,
+          vsComputer: vsComputer,
+          aiDifficulty: difficulty
         )
         game.revealCurrentPlayerRack()
       }
@@ -141,6 +167,104 @@ public struct ContentView: View {
       Button("Cancel", role: .cancel) {}
     } message: {
       Text("You will score 0 points this turn. If all players pass twice in a row, the game ends.")
+    }
+  }
+
+  // MARK: - Solo vs. Computer Layout (Mathematically Centered Board + Upright Human Station)
+
+  private func soloComputerLayout(size: CGSize, isLandscape: Bool) -> some View {
+    let boardDim = isLandscape
+      ? max(300, min(size.height - 230, size.width - 240))
+      : max(300, min(size.width - 40, size.height - 340))
+
+    return ZStack {
+      // 1. Mathematically centered 15x15 Board
+      BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+
+      if isLandscape {
+        HStack {
+          Spacer()
+          verticalUtilityBar
+            .padding(.trailing, 16)
+        }
+      }
+
+      // 2. Top Computer Opponent Pill + Bottom Upright Human Station
+      VStack(spacing: 0) {
+        HStack(spacing: 12) {
+          if game.players.indices.contains(1) {
+            computerOpponentPill(player: game.players[1])
+          }
+          if !isLandscape {
+            Spacer(minLength: 8)
+            sharedUtilityBar
+          } else {
+            Spacer(minLength: 0)
+          }
+        }
+
+        Spacer(minLength: 0)
+
+        tabletopPlayerStation(playerIndex: 0, tileSize: isLandscape ? 46 : 52, isCompact: isLandscape)
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("human_player_station")
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
+    }
+  }
+
+  private func computerOpponentPill(player: Player) -> some View {
+    let isCurrent = game.isComputerTurn
+    return LiquidGlassContainer(spacing: 8) {
+      HStack(spacing: 10) {
+        Image(systemName: "desktopcomputer")
+          .font(.system(size: 15, weight: .semibold))
+          .foregroundStyle(isCurrent ? player.accent.color : .white.opacity(0.70))
+
+        VStack(alignment: .leading, spacing: 2) {
+          HStack(spacing: 6) {
+            Text(player.name)
+              .font(.system(size: 14, weight: .semibold))
+              .foregroundStyle(.white)
+              .fixedSize(horizontal: true, vertical: false)
+            if isCurrent && game.isComputerThinking {
+              HStack(spacing: 4) {
+                ProgressView()
+                  .controlSize(.mini)
+                  .tint(.white)
+                Text("Thinking")
+                  .font(.system(size: 10, weight: .semibold))
+                  .foregroundStyle(.white.opacity(0.9))
+              }
+              .fixedSize(horizontal: true, vertical: false)
+              .padding(.horizontal, 7)
+              .padding(.vertical, 2)
+              .background(player.accent.color.opacity(0.85), in: Capsule())
+            }
+          }
+          HStack(spacing: 6) {
+            Text("\(player.rack.count) tiles")
+              .font(.system(size: 11, weight: .medium))
+              .foregroundStyle(.white.opacity(0.60))
+              .fixedSize(horizontal: true, vertical: false)
+            if game.isTimerEnabled {
+              timerLabel(seconds: player.remainingSeconds, isCurrent: isCurrent)
+            }
+          }
+        }
+
+        Text("\(player.score)")
+          .font(.system(size: 22, weight: .semibold))
+          .monospacedDigit()
+          .foregroundStyle(isCurrent ? Color(red: 0.99, green: 0.90, blue: 0.64) : .white.opacity(0.85))
+          .fixedSize(horizontal: true, vertical: false)
+          .padding(.leading, 4)
+      }
+      .padding(.horizontal, 14)
+      .padding(.vertical, 8)
+      .liquidGlassCapsule(tint: isCurrent ? player.accent.color.opacity(0.24) : nil, interactive: false)
     }
   }
 

@@ -4,6 +4,7 @@ public final class WordDictionary: Sendable {
   public static let shared = WordDictionary()
 
   private let words: Set<String>
+  public let allWords: [String]
   public let isLoaded: Bool
 
   private init() {
@@ -15,19 +16,23 @@ public final class WordDictionary: Sendable {
           let contents = try? String(contentsOf: fileURL, encoding: .utf8)
     else {
       self.words = []
+      self.allWords = []
       self.isLoaded = false
       return
     }
 
     var set = Set<String>()
     set.reserveCapacity(65_000)
+    var list: [String] = []
+    list.reserveCapacity(65_000)
     contents.enumerateLines { line, _ in
       let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-      if !trimmed.isEmpty {
-        set.insert(trimmed)
+      if !trimmed.isEmpty && set.insert(trimmed).inserted {
+        list.append(trimmed)
       }
     }
     self.words = set
+    self.allWords = list
     self.isLoaded = !set.isEmpty
   }
 

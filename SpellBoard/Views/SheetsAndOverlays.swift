@@ -212,9 +212,14 @@ public struct NewGameSheet: View {
   public let currentCurtain: Bool
   public let currentTabletop: Bool
   public let currentTimeLimitMinutes: Int
-  public let onStart: ([String], Bool, Bool, Bool, Int) -> Void
+  public let currentVsComputer: Bool
+  public let currentDifficulty: AIDifficulty
+  public let onStart: ([String], Bool, Bool, Bool, Int, Bool, AIDifficulty) -> Void
   @Environment(\.dismiss) private var dismiss
 
+  @State private var vsComputer: Bool = false
+  @State private var aiDifficulty: AIDifficulty = .medium
+  @State private var humanName: String = "You"
   @State private var playerCount: Int = 2
   @State private var names: [String] = ["Player 1", "Player 2", "Player 3", "Player 4"]
   @State private var strictDictionary: Bool = true
@@ -227,37 +232,70 @@ public struct NewGameSheet: View {
     currentCurtain: Bool,
     currentTabletop: Bool = true,
     currentTimeLimitMinutes: Int = 15,
-    onStart: @escaping ([String], Bool, Bool, Bool, Int) -> Void
+    currentVsComputer: Bool = false,
+    currentDifficulty: AIDifficulty = .medium,
+    onStart: @escaping ([String], Bool, Bool, Bool, Int, Bool, AIDifficulty) -> Void
   ) {
     self.currentStrict = currentStrict
     self.currentCurtain = currentCurtain
     self.currentTabletop = currentTabletop
     self.currentTimeLimitMinutes = currentTimeLimitMinutes
+    self.currentVsComputer = currentVsComputer
+    self.currentDifficulty = currentDifficulty
     self.onStart = onStart
     _strictDictionary = State(initialValue: currentStrict)
     _usePassCurtain = State(initialValue: currentCurtain)
     _tabletopFaceToFace = State(initialValue: currentTabletop)
     _timeLimitMinutes = State(initialValue: currentTimeLimitMinutes)
+    _vsComputer = State(initialValue: currentVsComputer)
+    _aiDifficulty = State(initialValue: currentDifficulty)
   }
 
   public var body: some View {
     NavigationStack {
       Form {
-        Section("Players") {
-          Picker("Number of Players", selection: $playerCount) {
-            Text("2 Players").tag(2)
-            Text("3 Players").tag(3)
-            Text("4 Players").tag(4)
+        Section("Game Mode") {
+          Picker("Mode", selection: $vsComputer) {
+            Text("Pass & Play").tag(false)
+            Text("vs. Computer").tag(true)
           }
           .pickerStyle(.segmented)
+        }
 
-          ForEach(0..<playerCount, id: \.self) { index in
+        if vsComputer {
+          Section("Solo vs. Computer") {
             HStack(spacing: 12) {
               Circle()
-                .fill((PlayerAccent(rawValue: index) ?? .emerald).color)
+                .fill(PlayerAccent.emerald.color)
                 .frame(width: 14, height: 14)
-              TextField("Player \(index + 1)", text: $names[index])
+              TextField("Your Name", text: $humanName)
                 .textInputAutocapitalization(.words)
+            }
+
+            Picker("Computer Difficulty", selection: $aiDifficulty) {
+              ForEach(AIDifficulty.allCases) { level in
+                Text(level.rawValue).tag(level)
+              }
+            }
+            .pickerStyle(.segmented)
+          }
+        } else {
+          Section("Players") {
+            Picker("Number of Players", selection: $playerCount) {
+              Text("2 Players").tag(2)
+              Text("3 Players").tag(3)
+              Text("4 Players").tag(4)
+            }
+            .pickerStyle(.segmented)
+
+            ForEach(0..<playerCount, id: \.self) { index in
+              HStack(spacing: 12) {
+                Circle()
+                  .fill((PlayerAccent(rawValue: index) ?? .emerald).color)
+                  .frame(width: 14, height: 14)
+                TextField("Player \(index + 1)", text: $names[index])
+                  .textInputAutocapitalization(.words)
+              }
             }
           }
         }
@@ -272,12 +310,12 @@ public struct NewGameSheet: View {
           .pickerStyle(.segmented)
         }
 
-        Section("Rules & Tabletop Mode") {
-          if playerCount == 2 {
+        Section("Rules") {
+          if !vsComputer && playerCount == 2 {
             Toggle("Tabletop Face-to-Face (Inverted Top Rack)", isOn: $tabletopFaceToFace)
           }
           Toggle("Strict English Dictionary", isOn: $strictDictionary)
-          if playerCount > 2 || !tabletopFaceToFace {
+          if !vsComputer && (playerCount > 2 || !tabletopFaceToFace) {
             Toggle("Privacy Screen Between Turns", isOn: $usePassCurtain)
           }
         }
@@ -285,11 +323,13 @@ public struct NewGameSheet: View {
         Section {
           Button {
             onStart(
-              Array(names.prefix(playerCount)),
+              vsComputer ? [humanName] : Array(names.prefix(playerCount)),
               strictDictionary,
               usePassCurtain,
-              playerCount == 2 ? tabletopFaceToFace : false,
-              timeLimitMinutes
+              (!vsComputer && playerCount == 2) ? tabletopFaceToFace : false,
+              timeLimitMinutes,
+              vsComputer,
+              aiDifficulty
             )
             dismiss()
           } label: {

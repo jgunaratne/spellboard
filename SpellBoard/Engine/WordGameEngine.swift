@@ -20,6 +20,9 @@ public final class WordGameEngine {
   public var strictDictionary: Bool = true
   public var usePassCurtain: Bool = false
   public var tabletopFaceToFace: Bool = true
+  public var isVsComputer: Bool = false
+  public var aiDifficulty: AIDifficulty = .medium
+  public var isComputerThinking: Bool = false
   /// Minutes per player (0 = untimed).
   public var timeLimitMinutes: Int = 15
   public var isTimerPaused: Bool = false
@@ -50,7 +53,11 @@ public final class WordGameEngine {
   }
 
   public var isTabletopTwoPlayerActive: Bool {
-    tabletopFaceToFace && players.count == 2
+    tabletopFaceToFace && players.count == 2 && !isVsComputer
+  }
+
+  public var isComputerTurn: Bool {
+    !isGameOver && players.indices.contains(currentPlayerIndex) && players[currentPlayerIndex].isComputer
   }
 
   public var currentPlayer: Player {
@@ -91,18 +98,14 @@ public final class WordGameEngine {
     strictDictionary: Bool,
     usePassCurtain: Bool,
     tabletopFaceToFace: Bool = true,
-    timeLimitMinutes: Int = 15
+    timeLimitMinutes: Int = 15,
+    vsComputer: Bool = false,
+    aiDifficulty: AIDifficulty = .medium
   ) {
-    let sanitizedNames = playerNames
-      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .enumerated()
-      .map { idx, name in name.isEmpty ? "Player \(idx + 1)" : name }
-
-    let finalNames = sanitizedNames.count >= 2 ? Array(sanitizedNames.prefix(4)) : ["Player 1", "Player 2"]
-
     self.strictDictionary = strictDictionary
-    self.tabletopFaceToFace = tabletopFaceToFace && finalNames.count == 2
-    self.usePassCurtain = self.tabletopFaceToFace ? false : usePassCurtain
+    self.isVsComputer = vsComputer
+    self.aiDifficulty = aiDifficulty
+    self.isComputerThinking = false
     self.timeLimitMinutes = max(0, timeLimitMinutes)
     self.isTimerPaused = false
     self.board = Array(
@@ -111,11 +114,38 @@ public final class WordGameEngine {
     )
     self.bag = Self.makeOfficialTileBag().shuffled()
     let initialSeconds = self.timeLimitMinutes * 60
-    self.players = finalNames.enumerated().map { idx, name in
-      let accent = PlayerAccent(rawValue: idx % PlayerAccent.allCases.count) ?? .emerald
-      var player = Player(name: name, accent: accent, remainingSeconds: initialSeconds)
-      player.rack = drawTiles(count: Self.rackCapacity)
-      return player
+
+    if vsComputer {
+      let humanRaw = (playerNames.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      let humanName = humanRaw.isEmpty ? "You" : humanRaw
+      self.tabletopFaceToFace = false
+      self.usePassCurtain = false
+
+      var human = Player(name: humanName, accent: .emerald, remainingSeconds: initialSeconds, isComputer: false)
+      human.rack = drawTiles(count: Self.rackCapacity)
+      var ai = Player(
+        name: "Computer (\(aiDifficulty.rawValue))",
+        accent: .cobalt,
+        remainingSeconds: initialSeconds,
+        isComputer: true
+      )
+      ai.rack = drawTiles(count: Self.rackCapacity)
+      self.players = [human, ai]
+    } else {
+      let sanitizedNames = playerNames
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .enumerated()
+        .map { idx, name in name.isEmpty ? "Player \(idx + 1)" : name }
+      let finalNames = sanitizedNames.count >= 2 ? Array(sanitizedNames.prefix(4)) : ["Player 1", "Player 2"]
+
+      self.tabletopFaceToFace = tabletopFaceToFace && finalNames.count == 2
+      self.usePassCurtain = self.tabletopFaceToFace ? false : usePassCurtain
+      self.players = finalNames.enumerated().map { idx, name in
+        let accent = PlayerAccent(rawValue: idx % PlayerAccent.allCases.count) ?? .emerald
+        var player = Player(name: name, accent: accent, remainingSeconds: initialSeconds, isComputer: false)
+        player.rack = drawTiles(count: Self.rackCapacity)
+        return player
+      }
     }
     self.currentPlayerIndex = 0
     self.moveHistory = []
@@ -243,6 +273,56 @@ public final class WordGameEngine {
 
   public func revealCurrentPlayerRack() {
     isShowingPassCurtain = false
+  }
+
+  // MARK: - Computer Opponent Integration
+
+  public func makeBoardSnapshot() -> BoardSnapshot {
+    let grid: [[BoardSnapshot.Cell?]] = board.map { row in
+      row.map { placed in
+        guard let placed, placed.isCommitted, let ch = placed.tile.effectiveLetter else { return nil }
+        return BoardSnapshot.Cell(letter: ch, points: placed.tile.points)
+      }
+    }
+    let rack = currentPlayer.rack.map {
+      BoardSnapshot.RackTile(id: $0.id, letter: $0.letter, points: $0.points)
+    }
+    return BoardSnapshot(
+      grid: grid,
+      bonusGrid: bonusGrid,
+      rack: rack,
+      bagCount: bag.count,
+      hasCommittedTiles: hasAnyCommittedTiles
+    )
+  }
+
+  public func applyComputerDecision(_ decision: ComputerDecision) {
+    guard isComputerTurn else { return }
+    isComputerThinking = false
+
+    switch decision {
+    case let .play(placements, _, _):
+      recallAllPendingTiles()
+      for step in placements {
+        placeTile(step.tileID, at: step.position)
+        if let blankLetter = step.assignedBlankLetter {
+          assignBlankLetter(blankLetter, at: step.position)
+        }
+      }
+      if !commitCurrentMove() {
+        // Safety fallback if anything unexpectedly invalidated the move
+        recallAllPendingTiles()
+        passTurn()
+      }
+
+    case let .swap(tileIDs):
+      if !swapTiles(Set(tileIDs)) {
+        passTurn()
+      }
+
+    case .pass:
+      passTurn()
+    }
   }
 
   // MARK: - Per-Player Timer

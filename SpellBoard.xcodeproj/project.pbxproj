@@ -12,6 +12,7 @@
 		AA000103 /* WordDictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000203 /* WordDictionary.swift */; };
 		AA000104 /* WordGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000204 /* WordGameEngine.swift */; };
 		AA000112 /* TileDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000213 /* TileDragController.swift */; };
+		AA000115 /* ComputerOpponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000216 /* ComputerOpponent.swift */; };
 		AA000105 /* TileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000205 /* TileView.swift */; };
 		AA000106 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000206 /* BoardView.swift */; };
 		AA000107 /* RackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000207 /* RackView.swift */; };
@@ -30,6 +31,7 @@
 		AA000203 /* WordDictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDictionary.swift; sourceTree = "<group>"; };
 		AA000204 /* WordGameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordGameEngine.swift; sourceTree = "<group>"; };
 		AA000213 /* TileDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDragController.swift; sourceTree = "<group>"; };
+		AA000216 /* ComputerOpponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerOpponent.swift; sourceTree = "<group>"; };
 		AA000205 /* TileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileView.swift; sourceTree = "<group>"; };
 		AA000206 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		AA000207 /* RackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RackView.swift; sourceTree = "<group>"; };
@@ -98,6 +100,7 @@
 				AA000203 /* WordDictionary.swift */,
 				AA000204 /* WordGameEngine.swift */,
 				AA000213 /* TileDragController.swift */,
+				AA000216 /* ComputerOpponent.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -201,6 +204,7 @@
 				AA000103 /* WordDictionary.swift in Sources */,
 				AA000104 /* WordGameEngine.swift in Sources */,
 				AA000112 /* TileDragController.swift in Sources */,
+				AA000115 /* ComputerOpponent.swift in Sources */,
 				AA000105 /* TileView.swift in Sources */,
 				AA000106 /* BoardView.swift in Sources */,
 				AA000107 /* RackView.swift in Sources */,
