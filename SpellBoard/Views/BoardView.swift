@@ -132,7 +132,31 @@ public struct BoardView: View {
         .animation(.spring(response: 0.40, dampingFraction: 0.82), value: dragController.boardQuarterTurns)
       }
       .frame(width: boardDimension, height: boardDimension)
-      .liquidGlassCard(cornerRadius: 24, tint: Color.white.opacity(0.05), interactive: false)
+      .background(
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+          .fill(
+            LinearGradient(
+              colors: [
+                Color(red: 0.13, green: 0.18, blue: 0.21).opacity(0.92),
+                Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.95),
+              ],
+              startPoint: .topLeading,
+              endPoint: .bottomTrailing
+            )
+          )
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+          .strokeBorder(
+            LinearGradient(
+              colors: [Color.white.opacity(0.32), Color.white.opacity(0.08)],
+              startPoint: .topLeading,
+              endPoint: .bottomTrailing
+            ),
+            lineWidth: 1.2
+          )
+      )
+      .drawingGroup()
       .colorEffect(
         ShaderLibrary.boardSpecularSurface(
           .float2(CGSize(width: boardDimension, height: boardDimension)),

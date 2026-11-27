@@ -21,8 +21,8 @@ public final class TileDragController {
   public var boardGridFrame: CGRect = .zero
   /// Number of clockwise 90-degree turns applied to the board (can be any integer).
   public var boardQuarterTurns: Int = 0
-  /// Enables 3D perspective tabletop tilt and extruded slab depth on the board.
-  public var is3DMode: Bool = true
+  /// Enables 3D perspective tabletop tilt and extruded slab depth on the board (2D by default).
+  public var is3DMode: Bool = false
   /// Interactive 3D board pitch (X-axis tilt in degrees, 0...38).
   public var boardTiltX: Double = 14.0
   /// Interactive 3D board roll/yaw (Y-axis tilt in degrees, -24...24).
