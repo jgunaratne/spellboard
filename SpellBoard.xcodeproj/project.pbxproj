@@ -1,0 +1,281 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA000101 /* SpellBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000201 /* SpellBoardApp.swift */; };
+		AA000102 /* WordGameModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000202 /* WordGameModels.swift */; };
+		AA000103 /* WordDictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000203 /* WordDictionary.swift */; };
+		AA000104 /* WordGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000204 /* WordGameEngine.swift */; };
+		AA000112 /* TileDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000213 /* TileDragController.swift */; };
+		AA000105 /* TileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000205 /* TileView.swift */; };
+		AA000106 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000206 /* BoardView.swift */; };
+		AA000107 /* RackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000207 /* RackView.swift */; };
+		AA000108 /* SheetsAndOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000208 /* SheetsAndOverlays.swift */; };
+		AA000109 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000209 /* ContentView.swift */; };
+		AA000111 /* LiquidGlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000212 /* LiquidGlassStyle.swift */; };
+		AA000110 /* words.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA000210 /* words.txt */; };
+		AA000113 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000214 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA000200 /* SpellBoard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpellBoard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA000201 /* SpellBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpellBoardApp.swift; sourceTree = "<group>"; };
+		AA000202 /* WordGameModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordGameModels.swift; sourceTree = "<group>"; };
+		AA000203 /* WordDictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDictionary.swift; sourceTree = "<group>"; };
+		AA000204 /* WordGameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordGameEngine.swift; sourceTree = "<group>"; };
+		AA000213 /* TileDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDragController.swift; sourceTree = "<group>"; };
+		AA000205 /* TileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileView.swift; sourceTree = "<group>"; };
+		AA000206 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
+		AA000207 /* RackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RackView.swift; sourceTree = "<group>"; };
+		AA000208 /* SheetsAndOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetsAndOverlays.swift; sourceTree = "<group>"; };
+		AA000209 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AA000212 /* LiquidGlassStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassStyle.swift; sourceTree = "<group>"; };
+		AA000210 /* words.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = words.txt; sourceTree = "<group>"; };
+		AA000211 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA000214 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA000300 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA000400 = {
+			isa = PBXGroup;
+			children = (
+				AA000401 /* SpellBoard */,
+				AA000402 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA000401 /* SpellBoard */ = {
+			isa = PBXGroup;
+			children = (
+				AA000201 /* SpellBoardApp.swift */,
+				AA000211 /* Info.plist */,
+				AA000214 /* Assets.xcassets */,
+				AA000403 /* Models */,
+				AA000404 /* Engine */,
+				AA000405 /* Views */,
+				AA000406 /* Resources */,
+			);
+			path = SpellBoard;
+			sourceTree = "<group>";
+		};
+		AA000402 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA000200 /* SpellBoard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA000403 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AA000202 /* WordGameModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AA000404 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				AA000203 /* WordDictionary.swift */,
+				AA000204 /* WordGameEngine.swift */,
+				AA000213 /* TileDragController.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		AA000405 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AA000205 /* TileView.swift */,
+				AA000206 /* BoardView.swift */,
+				AA000207 /* RackView.swift */,
+				AA000208 /* SheetsAndOverlays.swift */,
+				AA000209 /* ContentView.swift */,
+				AA000212 /* LiquidGlassStyle.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA000406 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA000210 /* words.txt */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA000500 /* SpellBoard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA000801 /* Build configuration list for PBXNativeTarget "SpellBoard" */;
+			buildPhases = (
+				AA000600 /* Sources */,
+				AA000300 /* Frameworks */,
+				AA000601 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SpellBoard;
+			productName = SpellBoard;
+			productReference = AA000200 /* SpellBoard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA000700 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = AA000800 /* Build configuration list for PBXProject "SpellBoard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA000400;
+			productRefGroup = AA000402 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA000500 /* SpellBoard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA000601 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000110 /* words.txt in Resources */,
+				AA000113 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA000600 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000101 /* SpellBoardApp.swift in Sources */,
+				AA000102 /* WordGameModels.swift in Sources */,
+				AA000103 /* WordDictionary.swift in Sources */,
+				AA000104 /* WordGameEngine.swift in Sources */,
+				AA000112 /* TileDragController.swift in Sources */,
+				AA000105 /* TileView.swift in Sources */,
+				AA000106 /* BoardView.swift in Sources */,
+				AA000107 /* RackView.swift in Sources */,
+				AA000108 /* SheetsAndOverlays.swift in Sources */,
+				AA000109 /* ContentView.swift in Sources */,
+				AA000111 /* LiquidGlassStyle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000900 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		AA000901 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		AA000902 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpellBoard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gunaratne.spellboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		AA000903 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpellBoard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gunaratne.spellboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000800 /* Build configuration list for PBXProject "SpellBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000900 /* Debug */,
+				AA000901 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AA000801 /* Build configuration list for PBXNativeTarget "SpellBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000902 /* Debug */,
+				AA000903 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA000700 /* Project object */;
+}
