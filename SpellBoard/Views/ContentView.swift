@@ -144,78 +144,75 @@ public struct ContentView: View {
     }
   }
 
-  // MARK: - 2-Player Tabletop Face-to-Face Portrait Layout (Player 2 Inverted Top, Player 1 Upright Bottom)
+  // MARK: - 2-Player Tabletop Face-to-Face Portrait Layout (Mathematically Centered Board + Single-Layer Liquid Glass)
 
   private func tabletopPortraitLayout(size: CGSize) -> some View {
-    let boardDim = max(300, min(size.width - 28, size.height - 436))
+    // Reserve symmetric headroom for top & bottom floating stations + utility pill so board stays dead-center
+    let boardDim = max(300, min(size.width - 40, size.height - 460))
 
-    return VStack(spacing: 8) {
-      // TOP: Player 2 (rotated 180 degrees for opponent sitting at top of iPad)
-      tabletopPlayerStation(playerIndex: 1, tileSize: 50, isCompact: false)
-        .rotationEffect(.degrees(180))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player2_inverted_station")
+    return ZStack {
+      // 1. Mathematically centered 3D Board at (50%, 50%)
+      BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
 
-      Spacer(minLength: 0)
+      // 2. Top & Bottom Floating Liquid Glass Stations pinned symmetrically to top/bottom edges
+      VStack(spacing: 0) {
+        tabletopPlayerStation(playerIndex: 1, tileSize: 50, isCompact: false)
+          .rotationEffect(.degrees(180))
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("player2_inverted_station")
 
-      // CENTER: Shared utility bar + 15x15 Liquid Glass Board
-      VStack(spacing: 8) {
+        // Compact floating utility toolbar positioned cleanly below top station without shifting board
         sharedUtilityBar
-        BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+          .padding(.top, 10)
+
+        Spacer(minLength: 0)
+
+        tabletopPlayerStation(playerIndex: 0, tileSize: 50, isCompact: false)
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("player1_upright_station")
       }
-
-      Spacer(minLength: 0)
-
-      // BOTTOM: Player 1 (upright for player sitting at bottom of iPad)
-      tabletopPlayerStation(playerIndex: 0, tileSize: 50, isCompact: false)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player1_upright_station")
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 8)
   }
 
-  // MARK: - 2-Player Tabletop Face-to-Face Landscape Layout
+  // MARK: - 2-Player Tabletop Face-to-Face Landscape Layout (Mathematically Centered Board)
 
   private func tabletopLandscapeLayout(size: CGSize) -> some View {
-    let boardDim = max(300, min(size.height - 238, size.width - 240))
+    let boardDim = max(300, min(size.height - 248, size.width - 220))
 
-    return VStack(spacing: 8) {
-      // TOP: Player 2 single-row horizontal Liquid Glass dock (rotated 180 degrees)
-      tabletopPlayerStation(playerIndex: 1, tileSize: 44, isCompact: true)
-        .rotationEffect(.degrees(180))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player2_inverted_station")
+    return ZStack {
+      // 1. Mathematically centered 3D Board at (50%, 50%)
+      BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
 
-      // CENTER: Board flanked by Liquid Glass utility pills
-      HStack(spacing: 16) {
-        Spacer(minLength: 0)
-        BoardView(game: game, dragController: dragController, boardDimension: boardDim)
-        VStack(spacing: 10) {
-          bagPill
-          if game.isTimerEnabled {
-            pauseTimerButton
-          }
-          toggle3DBoardButton
-          flipBoardButton
-          rotateBoard90Button
-          historyButton
-          rulesButton
-          newGameButton
-        }
-        Spacer(minLength: 0)
+      // 2. Floating trailing vertical Liquid Glass utility capsule
+      HStack {
+        Spacer()
+        verticalUtilityBar
+          .padding(.trailing, 16)
       }
 
-      // BOTTOM: Player 1 single-row horizontal Liquid Glass dock (upright)
-      tabletopPlayerStation(playerIndex: 0, tileSize: 44, isCompact: true)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player1_upright_station")
+      // 3. Top & Bottom single-row floating Liquid Glass docks
+      VStack(spacing: 0) {
+        tabletopPlayerStation(playerIndex: 1, tileSize: 44, isCompact: true)
+          .rotationEffect(.degrees(180))
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("player2_inverted_station")
+
+        Spacer(minLength: 0)
+
+        tabletopPlayerStation(playerIndex: 0, tileSize: 44, isCompact: true)
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("player1_upright_station")
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
     }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 8)
   }
 
-  // MARK: - Tabletop Player Station (Liquid Glass)
+  // MARK: - Tabletop Player Station (Single-Layer Apple Liquid Glass)
 
   @ViewBuilder
   private func tabletopPlayerStation(
@@ -233,11 +230,11 @@ public struct ContentView: View {
       }()
 
       if isCompact {
-        // Single-row Landscape dock
-        LiquidGlassContainer(spacing: 10) {
+        // Landscape: single-row floating Liquid Glass elements (no nested glass-on-glass)
+        LiquidGlassContainer(spacing: 12) {
           HStack(spacing: 12) {
             playerBadge(player: player, isCurrent: isCurrent)
-            Spacer(minLength: 4)
+            Spacer(minLength: 8)
             RackView(
               game: game,
               dragController: dragController,
@@ -245,40 +242,32 @@ public struct ContentView: View {
               tileSize: tileSize,
               isInverted: playerIndex == 1
             )
-            Spacer(minLength: 4)
-            stationActionPills(
+            Spacer(minLength: 8)
+            stationActionBar(
               playerIndex: playerIndex,
               player: player,
               isCurrent: isCurrent,
               validScore: validScore
             )
           }
-          .padding(.horizontal, 14)
-          .padding(.vertical, 8)
-          .liquidGlassCard(
-            cornerRadius: 24,
-            tint: isCurrent ? player.accent.color.opacity(0.18) : Color.white.opacity(0.03),
-            interactive: false
-          )
         }
+        .opacity(isCurrent ? 1.0 : 0.78)
       } else {
-        // Two-row Portrait station: Controls & Score on inner edge, Rack on outer edge closest to player
-        LiquidGlassContainer(spacing: 8) {
-          VStack(spacing: 8) {
-            // Row 1: Score + Live Status + Liquid Glass Action Pills
+        // Portrait: two clean floating tiers (no outer glass box wrapping inner glass pills)
+        LiquidGlassContainer(spacing: 10) {
+          VStack(spacing: 10) {
             HStack(spacing: 10) {
               playerBadge(player: player, isCurrent: isCurrent)
 
-              // Live status / word preview pill
               stationStatusPill(
                 player: player,
                 isCurrent: isCurrent,
                 evaluation: evaluation
               )
 
-              Spacer(minLength: 4)
+              Spacer(minLength: 6)
 
-              stationActionPills(
+              stationActionBar(
                 playerIndex: playerIndex,
                 player: player,
                 isCurrent: isCurrent,
@@ -286,7 +275,6 @@ public struct ContentView: View {
               )
             }
 
-            // Row 2: Player's 7-Tile Rack
             RackView(
               game: game,
               dragController: dragController,
@@ -295,34 +283,28 @@ public struct ContentView: View {
               isInverted: playerIndex == 1
             )
           }
-          .padding(.horizontal, 14)
-          .padding(.vertical, 10)
-          .liquidGlassCard(
-            cornerRadius: 26,
-            tint: isCurrent ? player.accent.color.opacity(0.18) : Color.white.opacity(0.03),
-            interactive: false
-          )
         }
+        .opacity(isCurrent ? 1.0 : 0.78)
       }
     }
   }
 
   private func playerBadge(player: Player, isCurrent: Bool) -> some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 10) {
       Circle()
         .fill(player.accent.color.gradient)
         .frame(width: 10, height: 10)
-        .shadow(color: isCurrent ? player.accent.color : .clear, radius: 5)
+        .shadow(color: isCurrent ? player.accent.color.opacity(0.8) : .clear, radius: 5)
 
       VStack(alignment: .leading, spacing: 2) {
-        HStack(spacing: 5) {
+        HStack(spacing: 6) {
           Text(player.name)
-            .font(.system(size: 14, weight: .bold))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(.white)
             .fixedSize(horizontal: true, vertical: false)
           if isCurrent {
             Text("TURN")
-              .font(.system(size: 9, weight: .black))
+              .font(.system(size: 9, weight: .bold))
               .foregroundStyle(.white)
               .fixedSize(horizontal: true, vertical: false)
               .padding(.horizontal, 6)
@@ -333,7 +315,7 @@ public struct ContentView: View {
         HStack(spacing: 6) {
           Text("\(player.rack.count) tiles")
             .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.white.opacity(0.60))
+            .foregroundStyle(.white.opacity(0.62))
             .fixedSize(horizontal: true, vertical: false)
 
           if game.isTimerEnabled {
@@ -343,15 +325,15 @@ public struct ContentView: View {
       }
 
       Text("\(player.score)")
-        .font(.system(size: 22, weight: .bold))
+        .font(.system(size: 22, weight: .semibold))
         .monospacedDigit()
-        .foregroundStyle(isCurrent ? Color(red: 0.99, green: 0.89, blue: 0.62) : .white.opacity(0.85))
+        .foregroundStyle(isCurrent ? Color(red: 0.99, green: 0.90, blue: 0.64) : .white.opacity(0.85))
         .fixedSize(horizontal: true, vertical: false)
         .padding(.leading, 4)
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 6)
-    .liquidGlassCapsule(tint: isCurrent ? player.accent.color.opacity(0.26) : nil, interactive: false)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 8)
+    .liquidGlassCapsule(tint: isCurrent ? player.accent.color.opacity(0.22) : nil, interactive: false)
   }
 
   private func timerLabel(seconds: Int, isCurrent: Bool) -> some View {
@@ -440,70 +422,76 @@ public struct ContentView: View {
     .layoutPriority(1)
   }
 
-  private func stationActionPills(
+  /// Grouped Apple-style Liquid Glass action bar (single glass toolbar capsule + primary Play capsule, zero glass-on-glass).
+  private func stationActionBar(
     playerIndex: Int,
     player: Player,
     isCurrent: Bool,
     validScore: Int?
   ) -> some View {
-    HStack(spacing: 6) {
-      // Shuffle is always available so the waiting player can organize their rack
-      glassIconButton(
-        icon: "shuffle",
-        label: "Shuffle",
-        disabled: player.rack.count < 2 || game.isGameOver,
-        id: "p\(playerIndex)_shuffle_button"
-      ) {
-        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
-          game.shuffleRack(forPlayerIndex: playerIndex)
+    HStack(spacing: 8) {
+      // Secondary actions grouped cleanly inside ONE unified Liquid Glass toolbar capsule
+      HStack(spacing: 2) {
+        toolbarIconButton(
+          icon: "shuffle",
+          label: "Shuffle",
+          disabled: player.rack.count < 2 || game.isGameOver,
+          id: "p\(playerIndex)_shuffle_button"
+        ) {
+          withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+            game.shuffleRack(forPlayerIndex: playerIndex)
+          }
+        }
+
+        toolbarIconButton(
+          icon: "arrow.uturn.backward",
+          label: "Recall",
+          disabled: !isCurrent || game.pendingPlacements.isEmpty,
+          id: "p\(playerIndex)_recall_button"
+        ) {
+          game.recallAllPendingTiles()
+        }
+
+        toolbarIconButton(
+          icon: "arrow.triangle.2.circlepath",
+          label: "Swap",
+          disabled: !isCurrent || !game.canSwapTiles,
+          id: "p\(playerIndex)_swap_button"
+        ) {
+          showingSwapSheet = true
+        }
+
+        toolbarIconButton(
+          icon: "forward.end",
+          label: "Pass",
+          disabled: !isCurrent || game.isGameOver,
+          id: "p\(playerIndex)_pass_button"
+        ) {
+          showingPassConfirm = true
         }
       }
+      .padding(.horizontal, 4)
+      .padding(.vertical, 2)
+      .liquidGlassCapsule(tint: nil, interactive: false)
 
-      glassIconButton(
-        icon: "arrow.uturn.backward",
-        label: "Recall",
-        disabled: !isCurrent || game.pendingPlacements.isEmpty,
-        id: "p\(playerIndex)_recall_button"
-      ) {
-        game.recallAllPendingTiles()
-      }
-
-      glassIconButton(
-        icon: "arrow.triangle.2.circlepath",
-        label: "Swap",
-        disabled: !isCurrent || !game.canSwapTiles,
-        id: "p\(playerIndex)_swap_button"
-      ) {
-        showingSwapSheet = true
-      }
-
-      glassIconButton(
-        icon: "forward.end",
-        label: "Pass",
-        disabled: !isCurrent || game.isGameOver,
-        id: "p\(playerIndex)_pass_button"
-      ) {
-        showingPassConfirm = true
-      }
-
-      // Play Word primary Liquid Glass capsule
+      // Primary Play Word Liquid Glass capsule
       Button {
         _ = game.commitCurrentMove()
       } label: {
         HStack(spacing: 5) {
           Image(systemName: "checkmark.seal.fill")
-            .font(.system(size: 13, weight: .bold))
+            .font(.system(size: 13, weight: .semibold))
           if let score = validScore {
             Text("Play +\(score)")
           } else {
             Text("Play")
           }
         }
-        .font(.system(size: 13, weight: .bold))
+        .font(.system(size: 14, weight: .semibold))
         .fixedSize(horizontal: true, vertical: false)
-        .foregroundStyle(isCurrent && validScore != nil ? .white : .white.opacity(0.4))
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        .foregroundStyle(isCurrent && validScore != nil ? .white : .white.opacity(0.38))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .liquidGlassCapsule(
           tint: isCurrent && validScore != nil
             ? Color(red: 0.16, green: 0.70, blue: 0.48)
@@ -517,19 +505,24 @@ public struct ContentView: View {
     }
   }
 
-  private func glassIconButton(
+  private func toolbarIconButton(
     icon: String,
     label: String,
     disabled: Bool,
+    tint: Color? = nil,
     id: String,
     action: @escaping () -> Void
   ) -> some View {
     Button(action: action) {
       Image(systemName: icon)
-        .font(.system(size: 14, weight: .semibold))
-        .foregroundStyle(disabled ? .white.opacity(0.28) : .white.opacity(0.92))
-        .frame(width: 36, height: 36)
-        .liquidGlassCircle(tint: nil, interactive: !disabled)
+        .font(.system(size: 15, weight: .medium))
+        .foregroundStyle(
+          disabled
+            ? .white.opacity(0.28)
+            : (tint ?? .white.opacity(0.92))
+        )
+        .frame(width: 38, height: 38)
+        .contentShape(Circle())
     }
     .buttonStyle(.plain)
     .disabled(disabled)
@@ -537,27 +530,216 @@ public struct ContentView: View {
     .accessibilityIdentifier(id)
   }
 
+  private var utilityDivider: some View {
+    Rectangle()
+      .fill(Color.white.opacity(0.18))
+      .frame(width: 1, height: 18)
+      .padding(.horizontal, 2)
+  }
+
+  /// Single-layer floating Liquid Glass toolbar (no nested glass-on-glass).
   private var sharedUtilityBar: some View {
-    LiquidGlassContainer(spacing: 8) {
-      HStack(spacing: 8) {
+    LiquidGlassContainer(spacing: 10) {
+      HStack(spacing: 10) {
         bagPill
-        Spacer()
-        if game.isTimerEnabled {
-          pauseTimerButton
+
+        HStack(spacing: 2) {
+          if game.isTimerEnabled {
+            toolbarIconButton(
+              icon: game.isTimerPaused ? "play.fill" : "pause.fill",
+              label: game.isTimerPaused ? "Resume Timer" : "Pause Timer",
+              disabled: game.isGameOver,
+              tint: game.isTimerPaused ? Color(red: 1.0, green: 0.78, blue: 0.30) : nil,
+              id: "pause_timer_button"
+            ) {
+              game.toggleTimerPause()
+            }
+            utilityDivider
+          }
+
+          toolbarIconButton(
+            icon: dragController.is3DMode ? "cube.fill" : "square.grid.2x2",
+            label: dragController.is3DMode ? "Switch to Flat 2D Board" : "Switch to 3D Board",
+            disabled: false,
+            tint: dragController.is3DMode ? Color(red: 0.42, green: 0.94, blue: 0.72) : nil,
+            id: "toggle_3d_board_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+              dragController.is3DMode.toggle()
+            }
+          }
+
+          if dragController.is3DMode && dragController.hasCustom3DTransform {
+            toolbarIconButton(
+              icon: "arrow.counterclockwise",
+              label: "Reset 3D Board View",
+              disabled: false,
+              tint: Color(red: 0.98, green: 0.86, blue: 0.50),
+              id: "reset_3d_view_button"
+            ) {
+              withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+                dragController.reset3DTransform()
+              }
+            }
+          }
+
+          toolbarIconButton(
+            icon: "arrow.up.arrow.down",
+            label: "Flip Board 180 Degrees",
+            disabled: false,
+            id: "flip_board_180_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+              dragController.boardQuarterTurns += 2
+            }
+          }
+
+          toolbarIconButton(
+            icon: "rotate.right",
+            label: "Rotate Board 90 Degrees",
+            disabled: false,
+            id: "rotate_board_90_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+              dragController.boardQuarterTurns += 1
+            }
+          }
+
+          utilityDivider
+
+          toolbarIconButton(
+            icon: "clock.arrow.circlepath",
+            label: "Move History",
+            disabled: false,
+            id: "history_button"
+          ) {
+            showingHistory = true
+          }
+
+          toolbarIconButton(
+            icon: "questionmark.circle",
+            label: "Rules",
+            disabled: false,
+            id: "rules_button"
+          ) {
+            showingRules = true
+          }
+
+          toolbarIconButton(
+            icon: "plus.circle.fill",
+            label: "New Game",
+            disabled: false,
+            tint: Color(red: 0.97, green: 0.86, blue: 0.54),
+            id: "new_game_button"
+          ) {
+            showingNewGame = true
+          }
         }
-        toggle3DBoardButton
-        if dragController.is3DMode && dragController.hasCustom3DTransform {
-          reset3DButton
-        }
-        flipBoardButton
-        rotateBoard90Button
-        historyButton
-        rulesButton
-        newGameButton
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .liquidGlassCapsule(tint: nil, interactive: false)
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 6)
-      .liquidGlassCapsule(tint: Color.white.opacity(0.04), interactive: false)
+    }
+  }
+
+  private var verticalUtilityBar: some View {
+    LiquidGlassContainer(spacing: 10) {
+      VStack(spacing: 10) {
+        bagPill
+
+        VStack(spacing: 2) {
+          if game.isTimerEnabled {
+            toolbarIconButton(
+              icon: game.isTimerPaused ? "play.fill" : "pause.fill",
+              label: game.isTimerPaused ? "Resume Timer" : "Pause Timer",
+              disabled: game.isGameOver,
+              tint: game.isTimerPaused ? Color(red: 1.0, green: 0.78, blue: 0.30) : nil,
+              id: "pause_timer_button"
+            ) {
+              game.toggleTimerPause()
+            }
+          }
+
+          toolbarIconButton(
+            icon: dragController.is3DMode ? "cube.fill" : "square.grid.2x2",
+            label: dragController.is3DMode ? "Switch to Flat 2D Board" : "Switch to 3D Board",
+            disabled: false,
+            tint: dragController.is3DMode ? Color(red: 0.42, green: 0.94, blue: 0.72) : nil,
+            id: "toggle_3d_board_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+              dragController.is3DMode.toggle()
+            }
+          }
+
+          if dragController.is3DMode && dragController.hasCustom3DTransform {
+            toolbarIconButton(
+              icon: "arrow.counterclockwise",
+              label: "Reset 3D Board View",
+              disabled: false,
+              tint: Color(red: 0.98, green: 0.86, blue: 0.50),
+              id: "reset_3d_view_button"
+            ) {
+              withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+                dragController.reset3DTransform()
+              }
+            }
+          }
+
+          toolbarIconButton(
+            icon: "arrow.up.arrow.down",
+            label: "Flip Board 180 Degrees",
+            disabled: false,
+            id: "flip_board_180_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+              dragController.boardQuarterTurns += 2
+            }
+          }
+
+          toolbarIconButton(
+            icon: "rotate.right",
+            label: "Rotate Board 90 Degrees",
+            disabled: false,
+            id: "rotate_board_90_button"
+          ) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+              dragController.boardQuarterTurns += 1
+            }
+          }
+
+          toolbarIconButton(
+            icon: "clock.arrow.circlepath",
+            label: "Move History",
+            disabled: false,
+            id: "history_button"
+          ) {
+            showingHistory = true
+          }
+
+          toolbarIconButton(
+            icon: "questionmark.circle",
+            label: "Rules",
+            disabled: false,
+            id: "rules_button"
+          ) {
+            showingRules = true
+          }
+
+          toolbarIconButton(
+            icon: "plus.circle.fill",
+            label: "New Game",
+            disabled: false,
+            tint: Color(red: 0.97, green: 0.86, blue: 0.54),
+            id: "new_game_button"
+          ) {
+            showingNewGame = true
+          }
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 6)
+        .liquidGlassCapsule(tint: nil, interactive: false)
+      }
     }
   }
 

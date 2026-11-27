@@ -21,7 +21,7 @@ public struct BoardView: View {
     self.boardDimension = boardDimension
   }
 
-  private var bezelSize: CGFloat { 18 }
+  private var bezelSize: CGFloat { 20 }
   private var innerDimension: CGFloat { max(240, boardDimension - bezelSize * 2) }
   private var cellSpacing: CGFloat { 1.5 }
   private var cellSize: CGFloat {
@@ -132,24 +132,13 @@ public struct BoardView: View {
         .animation(.spring(response: 0.40, dampingFraction: 0.82), value: dragController.boardQuarterTurns)
       }
       .frame(width: boardDimension, height: boardDimension)
-      .liquidGlassCard(cornerRadius: 22, tint: Color.white.opacity(0.06), interactive: false)
+      .liquidGlassCard(cornerRadius: 24, tint: Color.white.opacity(0.05), interactive: false)
       .colorEffect(
         ShaderLibrary.boardSpecularSurface(
           .float2(CGSize(width: boardDimension, height: boardDimension)),
           .float(Float(activeTiltX)),
           .float(Float(activeTiltY))
         )
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 22, style: .continuous)
-          .strokeBorder(
-            LinearGradient(
-              colors: [Color.white.opacity(0.42), Color.white.opacity(0.08)],
-              startPoint: .topLeading,
-              endPoint: .bottomTrailing
-            ),
-            lineWidth: 1.2
-          )
       )
     }
     .scaleEffect(activeScale)

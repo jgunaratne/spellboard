@@ -117,16 +117,9 @@ public struct RackView: View {
         }
       )
       .liquidGlassCard(
-        cornerRadius: 18,
-        tint: isActiveTurn ? player.accent.color.opacity(0.22) : Color.white.opacity(0.04),
+        cornerRadius: 20,
+        tint: isActiveTurn ? player.accent.color.opacity(0.18) : nil,
         interactive: false
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-          .strokeBorder(
-            isActiveTurn ? player.accent.color.opacity(0.70) : Color.white.opacity(0.12),
-            lineWidth: isActiveTurn ? 1.6 : 0.8
-          )
       )
     }
   }
