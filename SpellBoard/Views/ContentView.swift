@@ -540,13 +540,15 @@ public struct ContentView: View {
   private var sharedUtilityBar: some View {
     LiquidGlassContainer(spacing: 8) {
       HStack(spacing: 8) {
-        brandHeader
-        Spacer()
         bagPill
+        Spacer()
         if game.isTimerEnabled {
           pauseTimerButton
         }
         toggle3DBoardButton
+        if dragController.is3DMode && dragController.hasCustom3DTransform {
+          reset3DButton
+        }
         flipBoardButton
         rotateBoard90Button
         historyButton
@@ -612,15 +614,16 @@ public struct ContentView: View {
   private var sidebarPanel: some View {
     VStack(spacing: 14) {
       HStack {
-        brandHeader
+        bagPill
         Spacer()
+        if game.isTimerEnabled {
+          pauseTimerButton
+        }
         rulesButton
         newGameButton
       }
 
       HStack(spacing: 8) {
-        bagPill
-        Spacer()
         Text("Turn \(game.turnNumber)")
           .font(.system(size: 13, weight: .semibold))
           .fixedSize(horizontal: true, vertical: false)
@@ -628,6 +631,7 @@ public struct ContentView: View {
           .padding(.horizontal, 10)
           .padding(.vertical, 6)
           .liquidGlassCapsule(interactive: false)
+        Spacer()
       }
 
       VStack(spacing: 8) {
@@ -666,34 +670,6 @@ public struct ContentView: View {
     }
     .padding(14)
     .liquidGlassCard(cornerRadius: 24)
-  }
-
-  private var brandHeader: some View {
-    HStack(spacing: 8) {
-      ZStack {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-          .fill(Color(red: 0.97, green: 0.92, blue: 0.76))
-          .frame(width: 26, height: 26)
-        Text("S")
-          .font(.system(size: 16, weight: .black))
-          .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.08))
-      }
-      Text("SPELLBOARD")
-        .font(.system(size: 15, weight: .bold))
-        .tracking(1.1)
-        .foregroundStyle(.white)
-        .fixedSize(horizontal: true, vertical: false)
-      if game.isTabletopTwoPlayerActive {
-        Text("TABLETOP")
-          .font(.system(size: 10, weight: .bold))
-          .tracking(1.0)
-          .foregroundStyle(.white.opacity(0.65))
-          .fixedSize(horizontal: true, vertical: false)
-          .padding(.horizontal, 7)
-          .padding(.vertical, 3)
-          .background(Color.white.opacity(0.10), in: Capsule())
-      }
-    }
   }
 
   private var bagPill: some View {
@@ -742,6 +718,23 @@ public struct ContentView: View {
     .buttonStyle(.plain)
     .accessibilityLabel(dragController.is3DMode ? "Switch to Flat 2D Board" : "Switch to 3D Board")
     .accessibilityIdentifier("toggle_3d_board_button")
+  }
+
+  private var reset3DButton: some View {
+    Button {
+      withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+        dragController.reset3DTransform()
+      }
+    } label: {
+      Image(systemName: "arrow.counterclockwise")
+        .font(.system(size: 13, weight: .semibold))
+        .foregroundStyle(Color(red: 0.98, green: 0.86, blue: 0.50))
+        .frame(width: 32, height: 32)
+        .liquidGlassCircle()
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Reset 3D Board View")
+    .accessibilityIdentifier("reset_3d_view_button")
   }
 
   private var flipBoardButton: some View {

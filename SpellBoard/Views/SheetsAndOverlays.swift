@@ -303,7 +303,7 @@ public struct NewGameSheet: View {
           .listRowBackground(Color.clear)
         }
       }
-      .navigationTitle("New SpellBoard Game")
+      .navigationTitle("New Game")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -440,7 +440,7 @@ public struct RulesSheet: View {
             .foregroundStyle(.secondary)
         }
       }
-      .navigationTitle("SpellBoard Rules")
+      .navigationTitle("Rules")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {

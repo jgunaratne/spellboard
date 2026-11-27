@@ -23,13 +23,32 @@ public final class TileDragController {
   public var boardQuarterTurns: Int = 0
   /// Enables 3D perspective tabletop tilt and extruded slab depth on the board.
   public var is3DMode: Bool = true
+  /// Interactive 3D board pitch (X-axis tilt in degrees, 0...38).
+  public var boardTiltX: Double = 14.0
+  /// Interactive 3D board roll/yaw (Y-axis tilt in degrees, -24...24).
+  public var boardTiltY: Double = 0.0
+  /// Interactive 3D board zoom scale (0.85...1.6).
+  public var boardScale: CGFloat = 1.0
+  /// Live incremental Z-rotation angle during a two-finger twist gesture.
+  public var liveTwistDegrees: Double = 0.0
   /// Per-player rack frames in `"boardCanvas"` coordinates, for rack reordering.
   public var rackFrames: [Int: CGRect] = [:]
 
   public init() {}
 
   public var boardRotationDegrees: Double {
-    Double(boardQuarterTurns * 90)
+    Double(boardQuarterTurns * 90) + liveTwistDegrees
+  }
+
+  public var hasCustom3DTransform: Bool {
+    abs(boardTiltX - 14.0) > 0.5 || abs(boardTiltY) > 0.5 || abs(boardScale - 1.0) > 0.02
+  }
+
+  public func reset3DTransform() {
+    boardTiltX = 14.0
+    boardTiltY = 0.0
+    boardScale = 1.0
+    liveTwistDegrees = 0.0
   }
 
   /// Returns the smooth target rotation angle for a floating dragged tile:

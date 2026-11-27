@@ -40,14 +40,14 @@ using namespace metal;
   return half4(half3(col), 1.0h);
 }
 
-// MARK: - 2. 3D Board Studio Lighting & Specular Sheen Shader
+// MARK: - 2. 3D Board Studio Lighting Shader (Static, No Shimmer)
 
 [[ stitchable ]] half4 boardSpecularSurface(
     float2 position,
     half4 color,
     float2 size,
-    float time,
-    float tiltAmount
+    float tiltX,
+    float tiltY
 ) {
   if (color.a <= 0.001h) {
     return color;
@@ -56,20 +56,16 @@ using namespace metal;
   float2 uv = position / max(size, float2(1.0));
   float3 rgb = float3(color.rgb);
 
-  // Directional 3D tabletop studio lighting (top-left warm key light, bottom-right subtle falloff)
-  float keyLight = 1.0 + (0.5 - uv.y) * 0.12 * tiltAmount + (0.5 - uv.x) * 0.06 * tiltAmount;
+  // Realistic directional 3D studio lighting responding to live board tilt
+  float nx = clamp(tiltY / 24.0, -1.0, 1.0);
+  float ny = clamp(tiltX / 38.0, 0.0, 1.0);
+  float keyLight = 1.0 + (0.5 - uv.y) * 0.14 * ny + (0.5 - uv.x) * (0.06 * ny - 0.10 * nx);
   rgb *= keyLight;
 
-  // Gentle travelling diagonal glass/lacquer specular sheen
-  float sweepPos = fract(time * 0.075) * 2.4 - 0.7;
-  float diag = (uv.x * 0.7 + uv.y * 0.3) - sweepPos;
-  float sheen = exp(-diag * diag * 28.0) * (0.07 + 0.05 * tiltAmount);
-  rgb += float3(1.0, 0.98, 0.92) * sheen;
-
-  // Subtle edge rim highlight
+  // Subtle rim highlight along edges in 3D mode
   float edge = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0;
-  float rim = smoothstep(0.92, 1.0, edge) * 0.08 * tiltAmount;
-  rgb += float3(0.85, 0.96, 1.0) * rim;
+  float rim = smoothstep(0.93, 1.0, edge) * 0.07 * ny;
+  rgb += float3(0.88, 0.96, 1.0) * rim;
 
   return half4(half3(clamp(rgb, 0.0, 1.0)), color.a);
 }
