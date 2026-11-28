@@ -30,9 +30,12 @@ public struct RackView: View {
     playerIndex == game.currentPlayerIndex && !game.isGameOver
   }
 
+  private var tileSpacing: CGFloat { tileSize < 46 ? 5 : 9 }
+  private var horizontalPadding: CGFloat { tileSize < 46 ? 10 : 14 }
+
   public var body: some View {
     if let player {
-      HStack(spacing: 9) {
+      HStack(spacing: tileSpacing) {
         if player.rack.isEmpty {
           Text(isActiveTurn ? "All tiles placed on board" : "No tiles left")
             .font(.system(size: 13, weight: .semibold))
@@ -104,8 +107,8 @@ public struct RackView: View {
           }
         }
       }
-      .padding(.horizontal, 14)
-      .padding(.vertical, 9)
+      .padding(.horizontal, horizontalPadding)
+      .padding(.vertical, tileSize < 46 ? 7 : 9)
       .background(
         GeometryReader { geo in
           let frame = geo.frame(in: .named("boardCanvas"))

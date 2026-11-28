@@ -21,9 +21,10 @@ public struct BoardView: View {
     self.boardDimension = boardDimension
   }
 
-  private var bezelSize: CGFloat { 20 }
+  private var isCompactBoard: Bool { boardDimension < 460 }
+  private var bezelSize: CGFloat { isCompactBoard ? 12 : 20 }
   private var innerDimension: CGFloat { max(240, boardDimension - bezelSize * 2) }
-  private var cellSpacing: CGFloat { 1.5 }
+  private var cellSpacing: CGFloat { isCompactBoard ? 1.0 : 1.5 }
   private var cellSize: CGFloat {
     (innerDimension - cellSpacing * CGFloat(WordGameEngine.boardSize + 1)) / CGFloat(WordGameEngine.boardSize)
   }

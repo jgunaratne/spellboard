@@ -1,6 +1,6 @@
-# SpellBoard for iPad
+# SpellBoard for iPhone & iPad
 
-A native SwiftUI iPadOS tabletop crossword tile game designed for 2-player face-to-face play (plus 3–4 player Pass & Play), styled with Apple's **Liquid Glass** design system.
+A native Universal SwiftUI iOS & iPadOS tabletop crossword tile game supporting **vs. Computer (Easy/Medium/Hard)**, **2-Player Face-to-Face Tabletop** on iPad, and **2–4 Player Pass & Play**, styled with Apple's **Liquid Glass** design system.
 
 ## Features
 - **2-Player Face-to-Face Tabletop Mode**: Both players see their tile racks simultaneously — Player 2's station at the top is rotated 180° for sitting across the iPad, while Player 1's station at the bottom is upright.

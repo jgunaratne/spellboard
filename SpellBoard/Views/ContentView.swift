@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct ContentView: View {
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @State private var game = WordGameEngine()
   @State private var dragController = TileDragController()
   @State private var showingNewGame = false
@@ -17,10 +18,13 @@ public struct ContentView: View {
   public var body: some View {
     GeometryReader { proxy in
       let isLandscape = proxy.size.width > proxy.size.height
+      let isCompactPhone = horizontalSizeClass == .compact || proxy.size.width < 600
       ZStack {
         LiquidGlassBackdrop()
 
-        if game.isVsComputer {
+        if isCompactPhone {
+          compactPhoneLayout(size: proxy.size)
+        } else if game.isVsComputer {
           soloComputerLayout(size: proxy.size, isLandscape: isLandscape)
         } else if game.isTabletopTwoPlayerActive {
           if isLandscape {
@@ -168,6 +172,202 @@ public struct ContentView: View {
     } message: {
       Text("You will score 0 points this turn. If all players pass twice in a row, the game ends.")
     }
+  }
+
+  // MARK: - Compact iPhone Layout (Universal iPhone + iPad Support)
+
+  private func compactPhoneLayout(size: CGSize) -> some View {
+    let boardDim = max(280, min(size.width - 12, size.height - 295))
+    let rackTileSize = min(46, max(36, floor((size.width - 74) / 7)))
+    let activeHumanIndex = game.isVsComputer ? 0 : game.currentPlayerIndex
+    let activePlayer = game.players.indices.contains(activeHumanIndex) ? game.players[activeHumanIndex] : game.currentPlayer
+    let isHumanTurn = activeHumanIndex == game.currentPlayerIndex && !game.isGameOver
+    let evaluation = isHumanTurn ? game.evaluateCurrentMove() : .empty
+    let validScore: Int? = {
+      if case let .valid(_, score, _) = evaluation { return score }
+      return nil
+    }()
+
+    return VStack(spacing: 8) {
+      // Top Compact Toolbar: Bag + Menu + New Game
+      LiquidGlassContainer(spacing: 8) {
+        HStack(spacing: 8) {
+          bagPill
+          Spacer()
+          HStack(spacing: 2) {
+            Menu {
+              Button {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                  dragController.is3DMode.toggle()
+                }
+              } label: {
+                Label(
+                  dragController.is3DMode ? "Flat 2D Board" : "3D Board",
+                  systemImage: dragController.is3DMode ? "square.grid.2x2" : "cube.fill"
+                )
+              }
+
+              if dragController.is3DMode && dragController.hasCustom3DTransform {
+                Button {
+                  withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+                    dragController.reset3DTransform()
+                  }
+                } label: {
+                  Label("Reset 3D View", systemImage: "arrow.counterclockwise")
+                }
+              }
+
+              Button {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+                  dragController.boardQuarterTurns += 2
+                }
+              } label: {
+                Label("Flip Board 180°", systemImage: "arrow.up.arrow.down")
+              }
+
+              Button {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+                  dragController.boardQuarterTurns += 1
+                }
+              } label: {
+                Label("Rotate Board 90°", systemImage: "rotate.right")
+              }
+
+              if game.isTimerEnabled {
+                Button {
+                  game.toggleTimerPause()
+                } label: {
+                  Label(
+                    game.isTimerPaused ? "Resume Timer" : "Pause Timer",
+                    systemImage: game.isTimerPaused ? "play.fill" : "pause.fill"
+                  )
+                }
+              }
+
+              Divider()
+
+              Button {
+                showingHistory = true
+              } label: {
+                Label("Move History", systemImage: "clock.arrow.circlepath")
+              }
+
+              Button {
+                showingRules = true
+              } label: {
+                Label("Rules", systemImage: "questionmark.circle")
+              }
+            } label: {
+              Image(systemName: "ellipsis.circle")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.white.opacity(0.92))
+                .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("Board Options")
+
+            toolbarIconButton(
+              icon: "plus.circle.fill",
+              label: "New Game",
+              disabled: false,
+              tint: Color(red: 0.97, green: 0.86, blue: 0.54),
+              id: "new_game_button"
+            ) {
+              showingNewGame = true
+            }
+          }
+          .padding(.horizontal, 4)
+          .liquidGlassCapsule(tint: nil, interactive: false)
+        }
+      }
+
+      // Compact Scoreboard Row
+      LiquidGlassContainer(spacing: 8) {
+        HStack(spacing: 8) {
+          ForEach(Array(game.players.enumerated()), id: \.element.id) { idx, player in
+            compactPhonePlayerChip(
+              player: player,
+              isCurrent: idx == game.currentPlayerIndex && !game.isGameOver
+            )
+          }
+        }
+      }
+
+      Spacer(minLength: 0)
+
+      // Centered 15x15 Board
+      BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+
+      Spacer(minLength: 0)
+
+      // Live Status + Compact Rack + Action Bar
+      LiquidGlassContainer(spacing: 8) {
+        VStack(spacing: 8) {
+          stationStatusPill(
+            player: activePlayer,
+            isCurrent: isHumanTurn,
+            evaluation: evaluation
+          )
+          .frame(maxWidth: .infinity)
+
+          RackView(
+            game: game,
+            dragController: dragController,
+            playerIndex: activeHumanIndex,
+            tileSize: rackTileSize,
+            isInverted: false
+          )
+          .frame(maxWidth: .infinity, alignment: .center)
+
+          stationActionBar(
+            playerIndex: activeHumanIndex,
+            player: activePlayer,
+            isCurrent: isHumanTurn,
+            validScore: validScore
+          )
+          .frame(maxWidth: .infinity, alignment: .center)
+        }
+      }
+    }
+    .padding(.horizontal, 8)
+    .padding(.vertical, 6)
+  }
+
+  private func compactPhonePlayerChip(player: Player, isCurrent: Bool) -> some View {
+    HStack(spacing: 6) {
+      Circle()
+        .fill(player.accent.color.gradient)
+        .frame(width: 8, height: 8)
+
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 4) {
+          Text(player.name)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+          if isCurrent && player.isComputer && game.isComputerThinking {
+            ProgressView()
+              .controlSize(.mini)
+              .tint(.white)
+          }
+        }
+        if game.isTimerEnabled {
+          timerLabel(seconds: player.remainingSeconds, isCurrent: isCurrent)
+        }
+      }
+
+      Spacer(minLength: 2)
+
+      Text("\(player.score)")
+        .font(.system(size: 18, weight: .semibold))
+        .monospacedDigit()
+        .foregroundStyle(isCurrent ? Color(red: 0.99, green: 0.90, blue: 0.64) : .white.opacity(0.82))
+        .fixedSize(horizontal: true, vertical: false)
+    }
+    .padding(.horizontal, 10)
+    .padding(.vertical, 6)
+    .frame(maxWidth: .infinity)
+    .liquidGlassCapsule(tint: isCurrent ? player.accent.color.opacity(0.24) : nil, interactive: false)
+    .opacity(isCurrent ? 1.0 : 0.72)
   }
 
   // MARK: - Solo vs. Computer Layout (Mathematically Centered Board + Upright Human Station)
