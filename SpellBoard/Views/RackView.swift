@@ -73,7 +73,7 @@ public struct RackView: View {
             .gesture(
               DragGesture(minimumDistance: 0, coordinateSpace: .named("boardCanvas"))
                 .onChanged { value in
-                  guard !isFaceDown && !game.isGameOver else { return }
+                  guard !player.isComputer && !isFaceDown && !game.isGameOver else { return }
                   let dist = hypot(
                     value.location.x - value.startLocation.x,
                     value.location.y - value.startLocation.y
@@ -92,7 +92,7 @@ public struct RackView: View {
                   }
                 }
                 .onEnded { value in
-                  guard !isFaceDown && !game.isGameOver else {
+                  guard !player.isComputer && !isFaceDown && !game.isGameOver else {
                     dragController.cancel()
                     return
                   }

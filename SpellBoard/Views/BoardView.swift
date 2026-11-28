@@ -311,12 +311,14 @@ private struct BoardCellView: View {
 
       if let placed = placedTile, !isDraggingThisCell {
         let isLast = placed.isCommitted && placed.playedTurn == game.lastCommittedTurn && game.lastCommittedTurn > 0
+        let isLastComputer = isLast && game.lastCommittedByComputer
         TileView(
           tile: placed.tile,
           size: size - 2,
           isSelected: false,
           isPending: !placed.isCommitted,
           isLastTurn: isLast,
+          isLastTurnComputer: isLastComputer,
           showShadow: false
         )
         .offset(y: dragController.is3DMode ? (!placed.isCommitted ? -3.0 : -1.5) : 0)

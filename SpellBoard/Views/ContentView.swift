@@ -223,6 +223,18 @@ public struct ContentView: View {
           }
         }
 
+        if game.isVsComputer && game.players.indices.contains(1) {
+          RackView(
+            game: game,
+            dragController: dragController,
+            playerIndex: 1,
+            tileSize: min(28, rackTileSize),
+            isInverted: false
+          )
+          .frame(maxWidth: .infinity, alignment: .center)
+          .allowsHitTesting(false)
+        }
+
         Spacer(minLength: 0)
 
         LiquidGlassContainer(spacing: 8) {
@@ -352,7 +364,8 @@ public struct ContentView: View {
   private func compactPhoneLayout(size: CGSize) -> some View {
     let horizontalInset: CGFloat = 12
     let contentWidth = max(280, size.width - horizontalInset * 2)
-    let boardDim = max(280, min(contentWidth, size.height - 295))
+    let extraComputerRackHeight: CGFloat = game.isVsComputer ? 46 : 0
+    let boardDim = max(260, min(contentWidth, size.height - 295 - extraComputerRackHeight))
     let rackTileSize = min(44, max(32, floor((contentWidth - 62) / 7)))
     let activeHumanIndex = game.isVsComputer ? 0 : game.currentPlayerIndex
     let activePlayer = game.players.indices.contains(activeHumanIndex) ? game.players[activeHumanIndex] : game.currentPlayer
@@ -467,6 +480,18 @@ public struct ContentView: View {
         }
       }
 
+      if game.isVsComputer && game.players.indices.contains(1) {
+        RackView(
+          game: game,
+          dragController: dragController,
+          playerIndex: 1,
+          tileSize: min(30, rackTileSize),
+          isInverted: false
+        )
+        .frame(maxWidth: .infinity, alignment: .center)
+        .allowsHitTesting(false)
+      }
+
       Spacer(minLength: 0)
 
       // Centered 15x15 Board
@@ -550,8 +575,8 @@ public struct ContentView: View {
 
   private func soloComputerLayout(size: CGSize, isLandscape: Bool) -> some View {
     let boardDim = isLandscape
-      ? max(300, min(size.height - 230, size.width - 240))
-      : max(300, min(size.width - 40, size.height - 340))
+      ? max(300, min(size.height - 248, size.width - 240))
+      : max(300, min(size.width - 40, size.height - 430))
 
     return ZStack {
       // 1. Mathematically centered 15x15 Board
@@ -566,17 +591,49 @@ public struct ContentView: View {
         }
       }
 
-      // 2. Top Computer Opponent Pill + Bottom Upright Human Station
+      // 2. Top Computer Opponent Pill + Visible Computer Rack & Bottom Upright Human Station
       VStack(spacing: 0) {
-        HStack(spacing: 12) {
-          if game.players.indices.contains(1) {
-            computerOpponentPill(player: game.players[1])
+        if isLandscape {
+          ZStack {
+            HStack(spacing: 12) {
+              if game.players.indices.contains(1) {
+                computerOpponentPill(player: game.players[1])
+              }
+              Spacer(minLength: 0)
+            }
+            if game.players.indices.contains(1) {
+              RackView(
+                game: game,
+                dragController: dragController,
+                playerIndex: 1,
+                tileSize: 42,
+                isInverted: false
+              )
+              .allowsHitTesting(false)
+            }
           }
-          if !isLandscape {
-            Spacer(minLength: 8)
-            sharedUtilityBar
-          } else {
-            Spacer(minLength: 0)
+          .frame(maxWidth: .infinity)
+        } else {
+          VStack(spacing: 8) {
+            HStack(spacing: 12) {
+              if game.players.indices.contains(1) {
+                computerOpponentPill(player: game.players[1])
+              }
+              Spacer(minLength: 8)
+              sharedUtilityBar
+            }
+
+            if game.players.indices.contains(1) {
+              RackView(
+                game: game,
+                dragController: dragController,
+                playerIndex: 1,
+                tileSize: 42,
+                isInverted: false
+              )
+              .frame(maxWidth: .infinity, alignment: .center)
+              .allowsHitTesting(false)
+            }
           }
         }
 

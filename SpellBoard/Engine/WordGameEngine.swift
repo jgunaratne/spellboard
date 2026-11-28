@@ -16,6 +16,7 @@ public final class WordGameEngine {
   public private(set) var turnNumber: Int = 1
   public private(set) var consecutivePasses: Int = 0
   public private(set) var lastCommittedTurn: Int = 0
+  public private(set) var lastCommittedByComputer: Bool = false
 
   public var strictDictionary: Bool = true
   public var usePassCurtain: Bool = false
@@ -152,6 +153,7 @@ public final class WordGameEngine {
     self.turnNumber = 1
     self.consecutivePasses = 0
     self.lastCommittedTurn = 0
+    self.lastCommittedByComputer = false
     self.selectedRackTileID = nil
     self.pendingBlankPosition = nil
     self.isGameOver = false
@@ -559,14 +561,16 @@ public final class WordGameEngine {
     moveHistory.insert(record, at: 0)
 
     lastCommittedTurn = turnNumber
+    lastCommittedByComputer = currentPlayer.isComputer
     consecutivePasses = 0
     selectedRackTileID = nil
     pendingBlankPosition = nil
 
+    let playedWordsList = words.map(\.word).joined(separator: " + ")
     if isBingo {
-      bannerMessage = "BINGO! +50 bonus (\(totalScore) pts)"
+      bannerMessage = "\(currentPlayer.name) played \(playedWordsList) — BINGO! (+\(totalScore) pts)"
     } else {
-      bannerMessage = "\(currentPlayer.name) scored +\(totalScore) pts"
+      bannerMessage = "\(currentPlayer.name) played \(playedWordsList) (+\(totalScore) pts)"
     }
 
     if players[currentPlayerIndex].rack.isEmpty && bag.isEmpty {
