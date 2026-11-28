@@ -370,7 +370,11 @@ public struct GameOverSheet: View {
               .font(.system(size: 48))
               .foregroundStyle(Color(red: 0.94, green: 0.72, blue: 0.20))
 
-            Text("\(winner.name) Wins!")
+            Text(
+              winner.name.caseInsensitiveCompare("You") == .orderedSame
+                ? "You Win!"
+                : "\(winner.name) Wins!"
+            )
               .font(.system(size: 32, weight: .bold))
 
             Text(summary.reason)
