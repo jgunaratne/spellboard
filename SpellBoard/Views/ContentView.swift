@@ -177,8 +177,10 @@ public struct ContentView: View {
   // MARK: - Compact iPhone Layout (Universal iPhone + iPad Support)
 
   private func compactPhoneLayout(size: CGSize) -> some View {
-    let boardDim = max(280, min(size.width - 12, size.height - 295))
-    let rackTileSize = min(46, max(36, floor((size.width - 74) / 7)))
+    let horizontalInset: CGFloat = 12
+    let contentWidth = max(280, size.width - horizontalInset * 2)
+    let boardDim = max(280, min(contentWidth, size.height - 295))
+    let rackTileSize = min(44, max(32, floor((contentWidth - 62) / 7)))
     let activeHumanIndex = game.isVsComputer ? 0 : game.currentPlayerIndex
     let activePlayer = game.players.indices.contains(activeHumanIndex) ? game.players[activeHumanIndex] : game.currentPlayer
     let isHumanTurn = activeHumanIndex == game.currentPlayerIndex && !game.isGameOver
@@ -328,8 +330,9 @@ public struct ContentView: View {
         }
       }
     }
-    .padding(.horizontal, 8)
+    .padding(.horizontal, horizontalInset)
     .padding(.vertical, 6)
+    .frame(width: size.width, height: size.height)
   }
 
   private func compactPhonePlayerChip(player: Player, isCurrent: Bool) -> some View {

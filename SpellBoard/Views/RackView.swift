@@ -30,8 +30,8 @@ public struct RackView: View {
     playerIndex == game.currentPlayerIndex && !game.isGameOver
   }
 
-  private var tileSpacing: CGFloat { tileSize < 46 ? 5 : 9 }
-  private var horizontalPadding: CGFloat { tileSize < 46 ? 10 : 14 }
+  private var tileSpacing: CGFloat { tileSize <= 46 ? 5 : 9 }
+  private var horizontalPadding: CGFloat { tileSize <= 46 ? 10 : 14 }
 
   public var body: some View {
     if let player {
@@ -108,7 +108,7 @@ public struct RackView: View {
         }
       }
       .padding(.horizontal, horizontalPadding)
-      .padding(.vertical, tileSize < 46 ? 7 : 9)
+      .padding(.vertical, tileSize <= 46 ? 7 : 9)
       .background(
         GeometryReader { geo in
           let frame = geo.frame(in: .named("boardCanvas"))
