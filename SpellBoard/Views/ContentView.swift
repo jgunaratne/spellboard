@@ -11,6 +11,7 @@ public struct ContentView: View {
   @State private var showingHistory = false
   @State private var showingPassConfirm = false
   @State private var showingGameOver = false
+  @State private var computerFadeTask: Task<Void, Never>? = nil
 
   private let clockTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -98,6 +99,17 @@ public struct ContentView: View {
       guard !Task.isCancelled, game.isComputerTurn else { return }
       withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) {
         game.applyComputerDecision(decision)
+      }
+      if case .play = decision {
+        computerFadeTask?.cancel()
+        game.computerHighlightIntensity = 1.0
+        computerFadeTask = Task { @MainActor in
+          try? await Task.sleep(nanoseconds: 1_200_000_000)
+          guard !Task.isCancelled else { return }
+          withAnimation(.easeInOut(duration: 2.2)) {
+            game.computerHighlightIntensity = 0.0
+          }
+        }
       }
     }
     .sheet(isPresented: $showingNewGame) {

@@ -17,6 +17,8 @@ public final class WordGameEngine {
   public private(set) var consecutivePasses: Int = 0
   public private(set) var lastCommittedTurn: Int = 0
   public private(set) var lastCommittedByComputer: Bool = false
+  /// Animated 1.0 -> 0.0 fade intensity for tiles just placed by the computer.
+  public var computerHighlightIntensity: Double = 0.0
 
   public var strictDictionary: Bool = true
   public var usePassCurtain: Bool = false
@@ -154,6 +156,7 @@ public final class WordGameEngine {
     self.consecutivePasses = 0
     self.lastCommittedTurn = 0
     self.lastCommittedByComputer = false
+    self.computerHighlightIntensity = 0.0
     self.selectedRackTileID = nil
     self.pendingBlankPosition = nil
     self.isGameOver = false

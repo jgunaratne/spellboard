@@ -6,7 +6,7 @@ public struct TileView: View {
   public var isSelected: Bool = false
   public var isPending: Bool = false
   public var isLastTurn: Bool = false
-  public var isLastTurnComputer: Bool = false
+  public var computerHighlightAmount: Double = 0.0
   public var isFaceDown: Bool = false
   public var showShadow: Bool = true
 
@@ -16,7 +16,7 @@ public struct TileView: View {
     isSelected: Bool = false,
     isPending: Bool = false,
     isLastTurn: Bool = false,
-    isLastTurnComputer: Bool = false,
+    computerHighlightAmount: Double = 0.0,
     isFaceDown: Bool = false,
     showShadow: Bool = true
   ) {
@@ -25,7 +25,7 @@ public struct TileView: View {
     self.isSelected = isSelected
     self.isPending = isPending
     self.isLastTurn = isLastTurn
-    self.isLastTurnComputer = isLastTurnComputer
+    self.computerHighlightAmount = computerHighlightAmount
     self.isFaceDown = isFaceDown
     self.showShadow = showShadow
   }
@@ -74,15 +74,18 @@ public struct TileView: View {
         )
         .overlay(
           RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(
-              isLastTurnComputer
-                ? Color(red: 0.22, green: 0.56, blue: 1.0).opacity(0.24)
-                : .clear
-            )
+            .fill(Color(red: 0.22, green: 0.56, blue: 1.0).opacity(0.28 * computerHighlightAmount))
         )
         .overlay(
           RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .strokeBorder(borderColor, lineWidth: borderWidth)
+        )
+        .overlay(
+          RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .strokeBorder(
+              Color(red: 0.28, green: 0.64, blue: 1.0).opacity(computerHighlightAmount),
+              lineWidth: 2.6
+            )
         )
 
       if !isFaceDown {
@@ -146,20 +149,16 @@ public struct TileView: View {
     if isPending {
       return Color(red: 0.16, green: 0.72, blue: 0.48)
     }
-    if isLastTurnComputer {
-      return Color(red: 0.28, green: 0.64, blue: 1.0)
-    }
     if isLastTurn {
-      return Color(red: 0.94, green: 0.66, blue: 0.22)
+      return Color(red: 0.94, green: 0.66, blue: 0.22).opacity(0.65)
     }
     return Color.white.opacity(0.45)
   }
 
   private var borderWidth: CGFloat {
     if isSelected { return 2.5 }
-    if isLastTurnComputer { return 2.6 }
     if isPending { return 2.0 }
-    if isLastTurn { return 1.8 }
+    if isLastTurn { return 1.4 }
     return 0.75
   }
 }
