@@ -326,7 +326,7 @@ public struct ContentView: View {
           Label("Rules", systemImage: "questionmark.circle")
         }
       } label: {
-        Image(systemName: "ellipsis.circle")
+        Image(systemName: "gearshape")
           .font(.system(size: 16, weight: .medium))
           .foregroundStyle(.white.opacity(0.92))
           .frame(width: 36, height: 36)
@@ -433,7 +433,7 @@ public struct ContentView: View {
                 Label("Rules", systemImage: "questionmark.circle")
               }
             } label: {
-              Image(systemName: "ellipsis.circle")
+              Image(systemName: "gearshape")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.white.opacity(0.92))
                 .frame(width: 36, height: 36)
