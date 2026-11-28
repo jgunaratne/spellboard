@@ -350,7 +350,7 @@ public struct ContentView: View {
           Label("Rules", systemImage: "questionmark.circle")
         }
       } label: {
-        Image(systemName: "gearshape")
+        Image(systemName: "ellipsis.circle")
           .font(.system(size: 16, weight: .medium))
           .foregroundStyle(.white.opacity(0.92))
           .frame(width: 36, height: 36)
@@ -358,8 +358,8 @@ public struct ContentView: View {
       .accessibilityLabel("Board Options")
 
       toolbarIconButton(
-        icon: "plus.circle.fill",
-        label: "New Game",
+        icon: "gearshape",
+        label: "Game Settings",
         disabled: false,
         tint: Color(red: 0.97, green: 0.86, blue: 0.54),
         id: "new_game_button"
@@ -458,7 +458,7 @@ public struct ContentView: View {
                 Label("Rules", systemImage: "questionmark.circle")
               }
             } label: {
-              Image(systemName: "gearshape")
+              Image(systemName: "ellipsis.circle")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.white.opacity(0.92))
                 .frame(width: 36, height: 36)
@@ -466,7 +466,7 @@ public struct ContentView: View {
             .accessibilityLabel("Board Options")
 
             toolbarIconButton(
-              icon: "plus.circle.fill",
+              icon: "gearshape",
               label: "New Game",
               disabled: false,
               tint: Color(red: 0.97, green: 0.86, blue: 0.54),
@@ -1199,7 +1199,7 @@ public struct ContentView: View {
           }
 
           toolbarIconButton(
-            icon: "plus.circle.fill",
+            icon: "gearshape",
             label: "New Game",
             disabled: false,
             tint: Color(red: 0.97, green: 0.86, blue: 0.54),
@@ -1300,7 +1300,7 @@ public struct ContentView: View {
           }
 
           toolbarIconButton(
-            icon: "plus.circle.fill",
+            icon: "gearshape",
             label: "New Game",
             disabled: false,
             tint: Color(red: 0.97, green: 0.86, blue: 0.54),
@@ -1558,14 +1558,14 @@ public struct ContentView: View {
     Button {
       showingNewGame = true
     } label: {
-      Image(systemName: "plus.circle.fill")
+      Image(systemName: "gearshape")
         .font(.system(size: 16, weight: .semibold))
         .foregroundStyle(Color(red: 0.97, green: 0.86, blue: 0.54))
         .frame(width: 32, height: 32)
         .liquidGlassCircle()
     }
     .buttonStyle(.plain)
-    .accessibilityLabel("New Game")
+    .accessibilityLabel("Game Settings")
     .accessibilityIdentifier("new_game_button")
   }
 
