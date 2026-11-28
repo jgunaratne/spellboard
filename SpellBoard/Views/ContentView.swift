@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct ContentView: View {
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
   @State private var game = WordGameEngine()
   @State private var dragController = TileDragController()
   @State private var showingNewGame = false
@@ -18,11 +19,14 @@ public struct ContentView: View {
   public var body: some View {
     GeometryReader { proxy in
       let isLandscape = proxy.size.width > proxy.size.height
-      let isCompactPhone = horizontalSizeClass == .compact || proxy.size.width < 600
+      let isCompactPhoneLandscape = verticalSizeClass == .compact
+      let isCompactPhonePortrait = !isCompactPhoneLandscape && (horizontalSizeClass == .compact || proxy.size.width < 600)
       ZStack {
         LiquidGlassBackdrop()
 
-        if isCompactPhone {
+        if isCompactPhoneLandscape {
+          compactPhoneLandscapeLayout(size: proxy.size)
+        } else if isCompactPhonePortrait {
           compactPhoneLayout(size: proxy.size)
         } else if game.isVsComputer {
           soloComputerLayout(size: proxy.size, isLandscape: isLandscape)
@@ -172,6 +176,175 @@ public struct ContentView: View {
     } message: {
       Text("You will score 0 points this turn. If all players pass twice in a row, the game ends.")
     }
+  }
+
+  // MARK: - Compact iPhone Landscape Layout (Side-by-Side Board + Control Column)
+
+  private func compactPhoneLandscapeLayout(size: CGSize) -> some View {
+    let inset: CGFloat = 10
+    let spacing: CGFloat = 12
+    let availableHeight = max(240, size.height - inset * 2)
+    let availableWidth = max(480, size.width - inset * 2)
+    let boardDim = max(240, min(availableHeight, availableWidth * 0.48))
+    let rightWidth = max(240, availableWidth - boardDim - spacing)
+    let rackTileSize = min(44, max(30, floor((rightWidth - 54) / 7)))
+
+    let activeHumanIndex = game.isVsComputer ? 0 : game.currentPlayerIndex
+    let activePlayer = game.players.indices.contains(activeHumanIndex) ? game.players[activeHumanIndex] : game.currentPlayer
+    let isHumanTurn = activeHumanIndex == game.currentPlayerIndex && !game.isGameOver
+    let evaluation = isHumanTurn ? game.evaluateCurrentMove() : .empty
+    let validScore: Int? = {
+      if case let .valid(_, score, _) = evaluation { return score }
+      return nil
+    }()
+
+    return HStack(spacing: spacing) {
+      // Left: Full-height square 15x15 Board
+      BoardView(game: game, dragController: dragController, boardDimension: boardDim)
+
+      // Right: Toolbar, Scoreboard, Status, Rack, and Actions
+      VStack(spacing: 8) {
+        LiquidGlassContainer(spacing: 8) {
+          HStack(spacing: 8) {
+            bagPill
+            Spacer()
+            compactPhoneOptionsCluster
+          }
+        }
+
+        LiquidGlassContainer(spacing: 8) {
+          HStack(spacing: 8) {
+            ForEach(Array(game.players.enumerated()), id: \.element.id) { idx, player in
+              compactPhonePlayerChip(
+                player: player,
+                isCurrent: idx == game.currentPlayerIndex && !game.isGameOver
+              )
+            }
+          }
+        }
+
+        Spacer(minLength: 0)
+
+        LiquidGlassContainer(spacing: 8) {
+          VStack(spacing: 8) {
+            stationStatusPill(
+              player: activePlayer,
+              isCurrent: isHumanTurn,
+              evaluation: evaluation
+            )
+            .frame(maxWidth: .infinity)
+
+            RackView(
+              game: game,
+              dragController: dragController,
+              playerIndex: activeHumanIndex,
+              tileSize: rackTileSize,
+              isInverted: false
+            )
+            .frame(maxWidth: .infinity, alignment: .center)
+
+            stationActionBar(
+              playerIndex: activeHumanIndex,
+              player: activePlayer,
+              isCurrent: isHumanTurn,
+              validScore: validScore
+            )
+            .frame(maxWidth: .infinity, alignment: .center)
+          }
+        }
+
+        Spacer(minLength: 0)
+      }
+      .frame(width: rightWidth, height: availableHeight)
+    }
+    .padding(inset)
+    .frame(width: size.width, height: size.height)
+  }
+
+  private var compactPhoneOptionsCluster: some View {
+    HStack(spacing: 2) {
+      Menu {
+        Button {
+          withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+            dragController.is3DMode.toggle()
+          }
+        } label: {
+          Label(
+            dragController.is3DMode ? "Flat 2D Board" : "3D Board",
+            systemImage: dragController.is3DMode ? "square.grid.2x2" : "cube.fill"
+          )
+        }
+
+        if dragController.is3DMode && dragController.hasCustom3DTransform {
+          Button {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+              dragController.reset3DTransform()
+            }
+          } label: {
+            Label("Reset 3D View", systemImage: "arrow.counterclockwise")
+          }
+        }
+
+        Button {
+          withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+            dragController.boardQuarterTurns += 2
+          }
+        } label: {
+          Label("Flip Board 180°", systemImage: "arrow.up.arrow.down")
+        }
+
+        Button {
+          withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+            dragController.boardQuarterTurns += 1
+          }
+        } label: {
+          Label("Rotate Board 90°", systemImage: "rotate.right")
+        }
+
+        if game.isTimerEnabled {
+          Button {
+            game.toggleTimerPause()
+          } label: {
+            Label(
+              game.isTimerPaused ? "Resume Timer" : "Pause Timer",
+              systemImage: game.isTimerPaused ? "play.fill" : "pause.fill"
+            )
+          }
+        }
+
+        Divider()
+
+        Button {
+          showingHistory = true
+        } label: {
+          Label("Move History", systemImage: "clock.arrow.circlepath")
+        }
+
+        Button {
+          showingRules = true
+        } label: {
+          Label("Rules", systemImage: "questionmark.circle")
+        }
+      } label: {
+        Image(systemName: "ellipsis.circle")
+          .font(.system(size: 16, weight: .medium))
+          .foregroundStyle(.white.opacity(0.92))
+          .frame(width: 36, height: 36)
+      }
+      .accessibilityLabel("Board Options")
+
+      toolbarIconButton(
+        icon: "plus.circle.fill",
+        label: "New Game",
+        disabled: false,
+        tint: Color(red: 0.97, green: 0.86, blue: 0.54),
+        id: "new_game_button"
+      ) {
+        showingNewGame = true
+      }
+    }
+    .padding(.horizontal, 4)
+    .liquidGlassCapsule(tint: nil, interactive: false)
   }
 
   // MARK: - Compact iPhone Layout (Universal iPhone + iPad Support)
